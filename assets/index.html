@@ -1,0 +1,35 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: blob: data:; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'">
+<title>DanceKid</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation;user-select:none}body{margin:0;background:#100829;color:white;font:600 3.1vh Arial,sans-serif;overflow:hidden}
+main{width:min(100vw,177.778vh);height:min(100vh,56.25vw);position:absolute;inset:0;margin:auto;container-type:size}
+canvas,section{position:absolute;width:100%;height:100%;inset:0}section{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqh;font-size:3cqh}
+h1,h2,p{margin:0}h1{font:bold italic 11cqh Arial;letter-spacing:-.7cqh;text-shadow:0 .7cqh #833bd4}h1 span{color:#e2ff60}h2{font-size:6cqh;letter-spacing:-.2cqh}
+button,label{border:0;border-radius:4cqh;padding:1.9cqh 3.6cqh;color:white;background:#382777;font:inherit;cursor:pointer}
+button:active,label:active{transform:scale(.96)}.go{background:#e2ff60;color:#160f33;font-size:3.9cqh;padding:2cqh 6cqh}
+.row{display:flex;align-items:center;gap:2cqw}#list{gap:1.7cqw}#list button{width:26cqw;height:42cqh;text-align:left;padding:3cqh;position:relative;overflow:hidden;background:linear-gradient(140deg,var(--light),var(--dark));border:0.6cqh solid transparent;box-shadow:0 1.5cqh 4cqh #10083999}
+#list .selected{border-color:white;transform:translateY(-1.4cqh)}
+#list b,#list small{position:absolute;bottom:7cqh;left:2cqw;font-size:4.7cqh;letter-spacing:-.2cqh}#list small{bottom:3cqh;font-size:2.4cqh;letter-spacing:.08cqh}
+i{position:absolute;top:-6cqh;right:-2cqh;width:34cqh;height:34cqh;border-radius:50%;background:repeating-radial-gradient(transparent 0 1cqh,#ffffff24 1cqh 1.2cqh),conic-gradient(#15132c,#463663,#16132e,#544872,#15132c);box-shadow:-1cqh 2cqh 2cqh #19042b66}
+i:after{content:'';position:absolute;inset:32%;border-radius:50%;background:radial-gradient(white 8%,var(--light) 9% 60%,#fff 61% 64%,var(--dark) 65%)}
+#list em{position:absolute;top:3cqh;left:3cqh;font-size:3cqh}
+#setup{justify-content:space-between;padding:3cqh 0}#setup p{background:#130d37d9;padding:1cqh 2cqh;border-radius:2cqh}
+#hud{justify-content:start;align-items:end;padding:2cqh;pointer-events:none}#hud button{pointer-events:auto}
+#end,#hold{background:#100925dd}input{width:13cqw;font:inherit;border:0;border-radius:2cqh;padding:1cqh}#chosen{max-width:50cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[hidden]{display:none!important}
+</style>
+<main><canvas id="screenGame" width="1280" height="720"></canvas>
+<section id="home"><h1>DANCE<span>KID</span></h1><p>Choisis ton groove • 3 joueurs</p>
+<div class="row" id="list"></div>
+<div class="row"><label for="music">＋ Ma musique</label><input id="music" type="file" accept="audio/*" hidden>
+<button id="lag">Retard TV · 0 ms</button><button class="go" id="next">Cadrer les joueurs ›</button></div>
+<div class="row" id="custom" hidden><span id="chosen"></span><input id="tempo" type="number" min="60" max="200" value="120"> BPM <button id="tap">Tape le rythme</button></div>
+<p id="info">Partage l’écran sur la TV et pose le téléphone à l’horizontale.</p></section>
+<section hidden id="setup"><div class="row"><button class="back">‹ Titres</button><button id="flip">Changer de caméra</button><button id="free">Sans caméra</button></div>
+<p id="guide"></p><div class="row"><button id="reset" hidden>Recalibrer</button><button class="go" id="start">Calibrer</button></div></section>
+<section hidden id="hud"><button id="pause">Ⅱ</button></section>
+<section hidden id="hold"><h2>Pause</h2><button class="go" id="resume">Reprendre</button><button class="back">Quitter</button></section>
+<section hidden id="end"><h2 id="titleEnd"></h2><div class="row" id="totals"></div><div class="row"><button class="back">Changer de titre</button><button class="go" id="again">Rejouer</button></div></section>
+</main><video hidden autoplay playsinline muted id="cam"></video><audio id="audio"></audio>
+<script src="game.js"></script></html>
