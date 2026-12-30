@@ -22,6 +22,7 @@ public final class Main extends Activity {
     private WebView view;
     private ValueCallback<Uri[]> pending;
     private PermissionRequest asking;
+    private Updater updater;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -31,7 +32,10 @@ public final class Main extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         // Lets the page read its own songs, to mix them into the recorded clip. No remote content is ever loaded.
         settings.setAllowFileAccessFromFileURLs(true);
+        settings.setBlockNetworkLoads(true); // only Updater.java goes online, never the page that sees the camera
         view.addJavascriptInterface(new Gallery(), "Android");
+        updater = new Updater(this, view);
+        view.addJavascriptInterface(updater, "Update");
         view.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest request) {
                 if (!"file".equals(request.getOrigin().getScheme())) { request.deny(); return; }
@@ -85,7 +89,12 @@ public final class Main extends Activity {
             @Override public void onReceiveValue(String handled) { if (!"true".equals(handled)) finish(); }
         });
     }
+    @Override protected void onResume() {
+        super.onResume();
+        updater.onResume();
+    }
     @Override protected void onDestroy() {
+        updater.close();
         if (view != null) view.destroy();
         super.onDestroy();
     }

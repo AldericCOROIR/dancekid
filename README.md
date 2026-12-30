@@ -28,7 +28,7 @@ Limites : le jeu voit une silhouette, pas les articulations. Une ombre, un meubl
 
 ## Vie privée
 
-Aucune permission Internet ni micro. Les images sont traitées sur le téléphone. Avec « Filmer : oui », la vidéo de la danse reste en mémoire jusqu’à la fin de la partie. Elle n’est écrite dans Films/DanceKid que si vous touchez « Garder la vidéo ».
+Aucune permission micro. Internet sert uniquement aux mises à jour : `Updater.java` lit GitHub Releases et télécharge l’APK, la page qui voit la caméra n’a pas accès au réseau. Les images sont traitées sur le téléphone. Avec « Filmer : oui », la vidéo de la danse reste en mémoire jusqu’à la fin de la partie. Elle n’est écrite dans Films/DanceKid que si vous touchez « Garder la vidéo ».
 
 ## Code
 
@@ -41,6 +41,7 @@ Aucune permission Internet ni micro. Les images sont traitées sur le téléphon
 | `assets/camera.js` | caméra, calibrage, silhouettes, notation, enregistrement |
 | `tools/characters.py` | modèles 3D des danseurs, produit `assets/dancers-data.js` (Python et numpy) |
 | `tools/kata_music.py` | musique du kata, calée sur le déroulé (numpy et ffmpeg) |
+| `Updater.java`, `assets/update.js` | mise à jour depuis GitHub Releases, bouton du menu |
 | `Main.java` | enveloppe Android : autorisations, choix de fichier, galerie, partage |
 
 Un nouveau mouvement s’ajoute dans `MOVES` ou `KATA`, une chorégraphie dans `ROUTINES`, une étape du combat dans `SCRIPT` : les danseurs, les pictogrammes et la notation en découlent. Le rendu baisse sa résolution tout seul si le téléphone ne tient pas la cadence.
@@ -49,7 +50,9 @@ Un nouveau mouvement s’ajoute dans `MOVES` ou `KATA`, une chorégraphie dans `
 
 Avec JDK 17, Android SDK 35 et build-tools 35.0.0 : `bash sdk-build.sh`, puis `python3 browser_test.py build/DanceKid.apk` pour jouer une partie complète dans Chrome avec une caméra simulée. Android 7 et WebView avec WebGL 2 requis.
 
-Pour publier : changer la version dans `AndroidManifest.xml`, rédiger `RELEASE.md`, pousser une branche `release/X.Y`. GitHub Actions construit, teste et publie l’APK. Chaque construction crée sa propre clé de signature : désinstallez l’ancienne version avant d’installer la nouvelle.
+Pour publier : changer la version dans `AndroidManifest.xml`, rédiger `RELEASE.md`, pousser une branche `release/X.Y`. GitHub Actions construit, teste et publie l’APK. La Release contient aussi `latest.json`, lu par le bouton de mise à jour du menu.
+
+Le secret GitHub `SIGNING_KEY` contient la clé de signature (fichier PKCS12 en base64). Android refuse une mise à jour signée par une autre clé : gardez-en une copie, ne la publiez jamais. L’empreinte publique attendue est dans `signing-cert.sha256`. Sans ce secret, la construction utilise une clé de test et la publication s’arrête.
 
 ## Crédits
 

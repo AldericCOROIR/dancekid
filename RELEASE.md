@@ -1,9 +1,5 @@
-## DanceKid 3.3
+## DanceKid 3.4
 
-- **Un coach dans le kata** : un personnage 3D se tient à gauche des enfants et fait chaque geste en même temps, à reproduire en miroir.
-- **Poses plus visibles** : elles défilent sur toute la moitié droite et arrivent au milieu de l'écran, en danse comme en kata.
-- **Téléphone déplacé** : si la caméra ou la lumière a changé, la partie se met en pause et propose de recalibrer. Une pièce vide ne rapporte plus de points.
+- **Bouton de mise à jour** en haut du menu. L'appli cherche une nouvelle version au lancement, la télécharge, la vérifie, puis ouvre l'installateur Android.
 
-La tenue et les cheveux de la version 3.2 sont inchangés.
-
-**Installation** : désinstallez d'abord l'ancienne version, car la signature de l'APK change à chaque construction.
+**Installation** : désinstallez l'ancienne version une dernière fois. À partir de la 3.4, toutes les versions portent la même signature et s'installent par-dessus, depuis le bouton.

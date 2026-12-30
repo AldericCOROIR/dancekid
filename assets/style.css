@@ -65,3 +65,4 @@ h1{font-size:12vh;line-height:.86;letter-spacing:-.6vh;transform:rotate(-3deg);t
 #songs button:only-child{flex:none;width:92vh}
 @keyframes order{0%{transform:translateX(-100%) rotate(-7deg) scale(.5);opacity:0}}
 #holdWhy{background:#ffd23a;color:#190a45;border-radius:2vh;padding:1.4vh 3vh;font-size:3.2vh}
+.tools{flex-wrap:wrap;justify-content:flex-end;max-width:112vh}#update:disabled{opacity:.75}#update.new{background:linear-gradient(100deg,#ffd23a,#ff8a2a);color:#190a45;box-shadow:0 0 0 .45vh #fff,0 0 4vh #ffb42e}
