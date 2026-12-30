@@ -128,6 +128,21 @@ const MOVES={
   [2.5,{b:[-.08,-.12,0],h:[0,-14,4],c:[2,-10,12],r:[.38,-.22,.0],l:[-.32,-.26,.20],fl:[.22,0],fr:[.22,0]}],
   [3,{b:[.08,-.12,0],h:[0,14,-4],c:[2,10,-12],l:[.38,-.22,.0],r:[-.32,-.26,.20],fl:[.22,0],fr:[.22,0]}]]}
 };
+// Kata: long, strong stances. `say` is the order shown to the players.
+const wide={fl:[.33,0,0,32],fr:[.33,0,0,32]};
+const KATA={
+ garde:{name:'Garde',say:'En garde !',hits:[0],keys:[[0,{b:[-.06,-.18,0],h:[0,-18,0],c:[4,-14,0],d:[0,22,0],l:[.26,.10,.26],r:[-.02,-.10,.24],fl:[.32,.10,0,40],fr:[.28,-.08,0,20]}],[2.4,{b:[-.04,-.22,0],h:[0,-18,0],c:[5,-14,0],d:[0,22,0],l:[.27,.12,.26],r:[-.02,-.08,.24],fl:[.32,.10,0,40],fr:[.28,-.08,0,20]}]]},
+ charge:{name:'Concentration',say:'Serre les poings !',hits:[0],keys:[[0,{b:[0,-.24,0],h:[6,0,0],c:[8,0,0],d:[-4,0,0],l:[.27,-.24,.12],r:[.27,-.24,.12],...wide}],[2.6,{b:[0,-.30,0],h:[8,0,0],c:[12,0,0],d:[4,0,0],l:[.25,-.20,.14],r:[.25,-.20,.14],...wide}]]},
+ eveil:{name:'Éveil',say:'Crie de toutes tes forces !',hits:[0],keys:[[-1,{b:[0,-.34,0],h:[14,0,0],c:[24,0,0],d:[16,0,0],l:'cross',r:'cross',...wide}],[0,{b:[0,-.10,0],h:[-4,0,0],c:[-16,0,0],d:[-22,0,0],l:[.40,-.20,.02],r:[.40,-.20,.02],fl:[.38,0,0,32],fr:[.38,0,0,32]}],[2.8,{b:[0,-.13,0],h:[-4,0,0],c:[-18,0,0],d:[-26,0,0],l:[.42,-.14,.02],r:[.42,-.14,.02],fl:[.38,0,0,32],fr:[.38,0,0,32]}]]},
+ poing:{name:'Poing',say:'Coup de poing !',hits:[0],keys:[[0,{b:[.17,-.19,0],h:[0,14,0],c:[2,26,-8],d:[0,30,0],l:[.46,.08,.06],r:[-.02,-.12,.20],fl:[.40,.03,0,50],fr:[.30,0,0,8]}],[1.2,{b:[.02,-.14,0],l:'guard',r:'guard',fl:[.32,0],fr:[.30,0]}]]},
+ pied:{name:'Pied',say:'Coup de pied !',hits:[0],keys:[[-1,{b:[-.10,-.08,0],c:[4,0,4],l:'guard',r:'guard',fl:[.14,.16,.40],fr:[.10,0]}],[0,{b:[-.16,.02,0],h:[0,0,-16],c:[0,-8,20],d:[0,26,-4],l:[.20,-.02,.16],r:[.10,-.05,.22],fl:[.66,.02,.50,60],fr:[.06,0,0,25]}],[1.4,{b:[-.06,-.10,0],c:[4,0,4],l:'guard',r:'guard',fl:[.22,.10,.10],fr:[.10,0]}],[2.4,{b:[0,-.16,0],c:[5,0,0],l:'guard',r:'guard',...wide}]]},
+ bloc:{name:'Bouclier',say:'Bouclier ! Croise les bras !',hits:[0],keys:[[0,{b:[0,-.22,0],h:[4,0,0],c:[6,0,0],d:[-8,0,0],l:[-.20,.30,.18],r:[-.20,.30,.22],...wide}],[2.4,{b:[0,-.26,0],h:[4,0,0],c:[8,0,0],d:[-8,0,0],l:[-.20,.29,.18],r:[-.20,.29,.22],...wide}]]},
+ orbe:{name:'Énergie',say:'Rassemble l’énergie entre tes mains !',hits:[0],keys:[[0,{b:[0,-.26,0],h:[6,0,0],c:[10,0,0],d:[6,0,0],l:[.02,-.10,.32],r:[.02,-.10,.32],...wide}],[2,{b:[0,-.30,0],h:[8,0,0],c:[12,0,0],d:[2,0,0],l:[.07,-.08,.32],r:[.07,-.08,.32],...wide}]]},
+ vague:{name:'Vague stellaire',say:'Vague stellaire ! Tends les mains !',hits:[0],keys:[[-.8,{b:[0,-.30,-.04],h:[8,0,0],c:[16,0,0],l:[-.08,-.14,.18],r:[-.08,-.14,.18],...wide}],[0,{b:[0,-.16,.05],h:[-2,0,0],c:[-4,0,0],d:[-12,0,0],l:[-.06,.24,.36],r:[-.06,.24,.36],fl:[.32,.06,0,30],fr:[.30,-.08,0,25]}],[3,{b:[0,-.18,.05],h:[-2,0,0],c:[-6,0,0],d:[-14,0,0],l:[-.06,.26,.35],r:[-.06,.26,.35],fl:[.32,.06,0,30],fr:[.30,-.08,0,25]}]]},
+ ciel:{name:'Nova',say:'Levez les bras ! Donnez votre énergie !',hits:[0],keys:[[0,{b:[0,-.08,0],c:[-8,0,0],d:[-22,0,0],l:[.20,.41,.04],r:[.20,.41,.04],fl:[.28,0,0,24],fr:[.28,0,0,24]}],[2,{b:[0,-.13,0],c:[-10,0,0],d:[-26,0,0],l:[.24,.38,.05],r:[.24,.38,.05],fl:[.28,0,0,24],fr:[.28,0,0,24]}]]},
+ lancer:{name:'Nova des héros',say:'Lancez la Nova !',hits:[0],keys:[[-.7,{b:[0,-.04,-.05],h:[-6,0,0],c:[-16,0,0],l:[.12,.44,-.05],r:[.12,.44,-.05],...wide}],[0,{b:[0,-.26,.05],h:[10,0,0],c:[18,0,0],d:[-14,0,0],l:[.12,-.05,.42],r:[.12,-.05,.42],fl:[.34,.10,0,35],fr:[.32,-.12,0,20]}],[2.6,{b:[0,-.20,.05],h:[8,0,0],c:[12,0,0],d:[-14,0,0],l:[.14,.04,.42],r:[.14,.04,.42],fl:[.34,.10,0,35],fr:[.32,-.12,0,20]}]]},
+ victoire:{name:'Victoire',say:'Vous avez sauvé le monde !',hits:[0],keys:[[0,{b:[.07,-.06,0],h:[0,0,5],c:[-10,-8,5],d:[-16,-14,0],r:[.12,.44,.03],l:'hip',fl:[.26,.03,0,30],fr:[.26,0,0,25]}],[2.4,{b:[.07,-.09,0],h:[0,0,5],c:[-12,-8,5],d:[-18,-14,0],r:[.13,.43,.03],l:'hip',fl:[.26,.03,0,30],fr:[.26,0,0,25]}]]}
+};
 // A dash mirrors the move. Each phrase is eight bars or fewer, with a refrain that returns.
 const ROUTINES=[
  'hips disco disco- clap wave lunge sun roll star flex dab spin hips- disco disco- clap surf knees guitar roll- star flex dab spin'.split(' '),
@@ -144,21 +159,25 @@ function encode(k,flip){
 const YAW=26,JUMP=27,FEET=18,WIDTH=28;
 /** Lays a routine on a timeline: spline keys for the body, pictograms for the players. */
 function choreograph(routine,beats){
+ return arrange(Array.from({length:Math.max(1,Math.floor((beats-3)/4))},(_,n)=>[4*n,routine[n%routine.length]]),MOVES,Math.max(1,Math.floor((beats-3)/4))*4)
+}
+/** script: [beat, move id with an optional dash]. `end` is the beat of the closing pose. */
+function arrange(script,moves,end,last=true){
  const keys=[[-6,encode({})],[-1.2,encode({b:[0,-.10,0],l:'low',r:'low'})]],hits=[];let turned=0;
- const count=Math.max(1,Math.floor((beats-3)/4));
- for(let n=0;n<count;n++){
-  const [,id,flip]=/^(\w+)(-?)$/.exec(routine[n%routine.length]),move=MOVES[id];
+ for(const [start,code] of script){
+  const [,id,flip]=/^(\w+)(-?)$/.exec(code),move=moves[id];
   for(const [at,k] of move.keys){
+   if(at>0&&script.some(([b])=>b>start&&b<start+at+.3))continue; // cut short by the next move
    const v=encode(k,flip);v[YAW]+=turned;
-   while(keys.length&&keys.at(-1)[0]>4*n+at-.3)keys.pop(); // a move that anticipates replaces the end of the previous one
-   keys.push([4*n+at,v])
+   while(keys.length&&keys.at(-1)[0]>start+at-.3)keys.pop(); // a move that anticipates replaces the end of the previous one
+   keys.push([start+at,v])
   }
   turned+=move.keys.at(-1)[1].y?(flip?-1:1)*2*Math.PI:0;
-  move.hits.forEach(h=>hits.push({beat:4*n+h,pose:id+(flip||'')+h,name:move.name}))
+  move.hits.forEach(h=>hits.push({beat:start+h,pose:id+(flip||'')+h,name:move.name,say:move.say}))
  }
- const end=encode({b:[.06,-.10,0],c:[-8,0,-4],d:[-12,0,0],l:'vee',r:'vee',fl:[.32,0,0,30],fr:[.30,0,0,30]});end[YAW]=turned;
- keys.push([4*count,end],[4*count+90,end]);hits.push({beat:4*count,pose:'star0',name:'Final !'});
- return {keys,hits,count}
+ const pose=encode({b:[.06,-.10,0],c:[-8,0,-4],d:[-12,0,0],l:'vee',r:'vee',fl:[.32,0,0,30],fr:[.30,0,0,30]});pose[YAW]=turned;
+ if(last){keys.push([end,pose],[end+90,pose]);hits.push({beat:end,pose:'star0',name:'Final !'})}else keys.push([end+90,keys.at(-1)[1]]);
+ return {keys,hits}
 }
 /** Hermite interpolation with softened tangents. Feet move in the middle of a segment and lift on the way. */
 function samplePose(keys,beat,out){
@@ -284,9 +303,9 @@ class Dancer{
 const POSES={};
 {
  const solver=new Dancer(DANCER_DATA[0],1),shot=(key,flip)=>{solver.fresh=true;solver.update([[-1,encode(key,flip)],[1,encode(key,flip)]],0,0,{groove:0,still:true});return Object.fromEntries(Object.keys(BONE).map(n=>[n,[...solver.p[BONE[n]]]]))};
- for(const [id,move] of Object.entries(MOVES))for(const flip of ['','-'])for(const h of move.hits){
+ for(const [kind,moves] of [['danse',MOVES],['kata',KATA]])for(const [id,move] of Object.entries(moves))for(const flip of ['','-'])for(const h of move.hits){
   const i=move.keys.findIndex(k=>k[0]===h),before=move.keys[i-1]||move.keys.at(-1),key={...move.keys[i][1],y:0};
-  POSES[id+flip+h]={joints:shot(key,flip),from:shot({...before[1],y:0},flip),name:move.name}
+  POSES[id+flip+h]={joints:shot(key,flip),from:shot({...before[1],y:0},flip),name:move.name,kind}
  }
 }
 /** Draws a front view. `flat` gives the bare silhouette the camera is compared with. */

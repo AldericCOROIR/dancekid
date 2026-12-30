@@ -1,3 +1,9 @@
+**Deux jeux au choix : la danse et le kata de combat.**
+
+## Kata de combat
+Vous êtes filmés, détourés et placés dans un décor de dessin animé. Trois gardiens originaux, Foudre, Comète et Volcan, s'éveillent en trois étapes : crinière de flammes, écharpe au vent, armure, aura, éclairs, sol qui se déchire. Chargez la vague stellaire, puis levez les bras ensemble pour former l'étoile qui détruira le météore. Les points récompensent la participation.
+
+## Danse
 **Nouveau spectacle en 3D.** Trois danseurs articulés remplacent les mascottes, avec des mouvements continus calés sur la musique, trois décors animés (oasis, toits de nuit, galaxie), halos, reflets, traînées de lumière et confettis.
 
 - **Calibrage conservé** d'une chanson à l'autre. Le bouton « Recalibrer » le refait à la demande.

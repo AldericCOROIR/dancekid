@@ -1,8 +1,10 @@
 # DanceKid 🪩
 
-Jeu de danse Android en français pour un à trois enfants devant une seule caméra. Le téléphone fait tourner le jeu en paysage, le partage d’écran l’affiche sur la TV.
+Jeu Android en français pour un à trois enfants devant une seule caméra : danse, ou kata de combat où les joueurs filmés deviennent des gardiens d’énergie. Le téléphone fait tourner le jeu en paysage, le partage d’écran l’affiche sur la TV.
 
-![Les trois décors](DanceKid-v3.jpg)
+![Les trois décors de danse](DanceKid-v3.jpg)
+
+![Le kata, avec des joueurs simulés](DanceKid-kata.jpg)
 
 ## Jouer
 
@@ -12,9 +14,15 @@ Jeu de danse Android en français pour un à trois enfants devant une seule cam�
 
 Le calibrage reste valable pour les chansons suivantes. « Recalibrer » le refait, par exemple si le téléphone ou un meuble a bougé. « Retard TV » décale la fenêtre du score par pas de 50 ms si l’image arrive en retard sur la TV. « Sans caméra » lance la danse sans points.
 
-## Points
+## Kata de combat
 
-Toutes les 66 ms environ, la caméra est comparée au fond vide sur une image de 192 × 108. La silhouette la plus grande de chaque tiers est comparée aux poses de la chorégraphie. La pose attendue doit être l’une des mieux reconnues, ressembler plus à la silhouette qu’une personne debout sans bouger, et l’enfant doit avoir bougé. OK vaut 40 points, SUPER 70, PARFAIT 100, plus un bonus de série. Le score est commun, l’objectif des étoiles dépend du nombre de joueurs.
+Le choix se fait en haut des titres. Après le calibrage, les joueurs sont détourés et placés dans un canyon de dessin animé, agrandis à la taille des héros. En 80 secondes : gardes, coups, trois éveils (crinière de flammes, écharpe, armure, éclairs, sol qui se déchire), une vague d’énergie, puis une étoile commune lancée sur le météore. Les silhouettes lumineuses sur les côtés montrent les gestes. Foudre, Comète et Volcan, leurs tenues et la musique sont des créations originales.
+
+Les points récompensent la participation : 40 pour être là, 70 pour bouger, 100 pour une posture proche. La vidéo gardée est celle du spectacle complet, effets compris. Sans caméra, les danseurs 3D jouent les gardiens. Le détourage dépend du calibrage : une pièce éclairée, un téléphone fixe et des vêtements différents du mur donnent les meilleurs contours. Le mode contient des éclairs et quelques flashs espacés.
+
+## Points de la danse
+
+Toutes les 66 ms environ, la caméra est comparée au fond vide sur une image de 192 × 108. La silhouette de chaque tiers est comparée aux poses de la chorégraphie. La pose attendue doit être l’une des mieux reconnues, ressembler plus à la silhouette qu’une personne debout sans bouger, et l’enfant doit avoir bougé. OK vaut 40 points, SUPER 70, PARFAIT 100, plus un bonus de série. Le score est commun, l’objectif des étoiles dépend du nombre de joueurs.
 
 Limites : le jeu voit une silhouette, pas les articulations. Une ombre, un meuble déplacé ou un enfant qui sort de sa zone peuvent fausser une pose. Les seuils ont été réglés sur des silhouettes simulées, pas encore sur de vrais enfants.
 
@@ -29,11 +37,13 @@ Aucune permission Internet ni micro. Les images sont traitées sur le téléphon
 | `assets/game.js` | chansons, écrans, horloge, score d’équipe, mise en scène |
 | `assets/dancers.js` | squelette, cinématique inverse, mouvements et chorégraphies, pictogrammes |
 | `assets/stage.js` | rendu WebGL2, tenues, décors, effets |
+| `assets/kata.js` | kata : déroulé, repères du corps, tenues, pouvoirs |
 | `assets/camera.js` | caméra, calibrage, silhouettes, notation, enregistrement |
 | `tools/characters.py` | modèles 3D des danseurs, produit `assets/dancers-data.js` (Python et numpy) |
+| `tools/kata_music.py` | musique du kata, calée sur le déroulé (numpy et ffmpeg) |
 | `Main.java` | enveloppe Android : autorisations, choix de fichier, galerie, partage |
 
-Un nouveau mouvement s’ajoute dans `MOVES`, une chorégraphie dans `ROUTINES` : les danseurs, les pictogrammes et la notation en découlent. Le rendu baisse sa résolution tout seul si le téléphone ne tient pas la cadence.
+Un nouveau mouvement s’ajoute dans `MOVES` ou `KATA`, une chorégraphie dans `ROUTINES`, une étape du combat dans `SCRIPT` : les danseurs, les pictogrammes et la notation en découlent. Le rendu baisse sa résolution tout seul si le téléphone ne tient pas la cadence.
 
 ## Construire et publier
 
@@ -43,4 +53,4 @@ Pour publier : changer la version dans `AndroidManifest.xml`, rédiger `RELEASE.
 
 ## Crédits
 
-Musiques instrumentales originales : Soleil funk (112 BPM), Minuit club (120 BPM), Turbo étoile (128 BPM). Police Montserrat, licence SIL OFL.
+Musiques instrumentales originales : Soleil funk (112 BPM), Minuit club (120 BPM), Turbo étoile (128 BPM), Les gardiens de l’aube (120 BPM). Police Montserrat, licence SIL OFL.

@@ -57,3 +57,9 @@ h1{font-size:12vh;line-height:.86;letter-spacing:-.6vh;transform:rotate(-3deg);t
 @keyframes word{0%{transform:translateX(-50%) scale(.2) rotate(-10deg);opacity:0}28%{transform:translateX(-50%) scale(1.12) rotate(-4deg);opacity:1}72%{transform:translateX(-50%) scale(1) rotate(-4deg);opacity:1}100%{transform:translateX(-50%) translateY(-3vh) scale(.95) rotate(-4deg);opacity:0}}
 @keyframes shout{0%{transform:scale(.2) rotate(-8deg);opacity:0}25%{transform:scale(1.1) rotate(-4deg);opacity:1}75%{transform:scale(1) rotate(-4deg);opacity:1}100%{transform:scale(1.35) rotate(-4deg);opacity:0}}
 @keyframes won{0%{transform:translateY(50%) scale(3) rotate(70deg)}}
+/* Choice of the game, and kata screen */
+#modes{display:flex;gap:1.4vh;margin-bottom:3vh}#modes button{font-size:3.7vh;padding:1.7vh 4vh;opacity:.88}#modes .on{opacity:1;background:#fff;color:#5a1fb0;box-shadow:0 0 0 .5vh var(--pink),0 0 4vh #ff4fc6aa}#modeKata.on{color:#c2261f;box-shadow:0 0 0 .5vh #ff9a3a,0 0 4vh #ff7a26}
+#order{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%) rotate(-2deg);width:max-content;max-width:104vh;text-align:center;font-size:4.8vh;line-height:1.05;display:none;text-shadow:0 0 .1vh #190a45,.35vh .35vh 0 #190a45,-.35vh .35vh 0 #190a45,.35vh -.35vh 0 #190a45,-.35vh -.35vh 0 #190a45,0 0 3vh #ff7a26;animation:order .35s cubic-bezier(.2,1.7,.4,1)}
+.kata #order{display:block}.kata #move{display:none}.kata #shout{font-size:15vh;top:13vh;color:#fff;-webkit-text-stroke:.5vh #190a45;paint-order:stroke;text-shadow:0 0 5vh #ff7a26,.8vh .9vh 0 #c2261f}.kata #strip{width:48vh}
+#songs button:only-child{flex:none;width:92vh}
+@keyframes order{0%{transform:translateX(-50%) rotate(-7deg) scale(.5);opacity:0}}

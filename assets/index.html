@@ -5,14 +5,14 @@
 <div id="live"><video id="cam" autoplay playsinline muted></video><canvas id="mask" width="192" height="108"></canvas><i></i><i></i><i></i><span id="rec" hidden>REC</span></div>
 <section id="home"><header><h1>DANCE<span>KID</span></h1><div class="row"><button id="film" class="on">Filmer : oui</button><button id="lag">Retard TV : 0 ms</button><button id="recalibrate" hidden>Recalibrer</button></div></header>
 <div><div id="custom" class="row" hidden><span id="chosen"></span><input id="tempo" type="number" min="60" max="200" value="120"> BPM <button id="tap">Tape le rythme</button></div>
-<div id="songs"></div>
-<footer><p id="info">Partage l’écran sur la TV et pose le téléphone à l’horizontale.</p><div class="row"><label class="btn" for="music">＋ Ma musique</label><input id="music" type="file" accept="audio/*" hidden><button id="free">Sans caméra</button><button class="go" id="next">Danser !</button></div></footer></div></section>
+<div id="modes"><button id="modeDance">Danse</button><button id="modeKata">Kata de combat</button></div><div id="songs"></div>
+<footer><p id="info">Partage l’écran sur la TV et pose le téléphone à l’horizontale.</p><div class="row"><label class="btn" id="addMusic" for="music">＋ Ma musique</label><input id="music" type="file" accept="audio/*" hidden><button id="free">Sans caméra</button><button class="go" id="next">Danser !</button></div></footer></div></section>
 <section id="setup" hidden><div class="row"><button class="back">‹ Titres</button><button id="flip">Changer de caméra</button></div>
 <div class="foot"><p id="guide"></p><div class="row"><button id="reset" hidden>Recalibrer</button><button class="go" id="start">Calibrer</button></div></div></section>
-<section id="hud" hidden><div id="gauge"><div><div id="fill"></div></div></div><div id="score"><small>ÉQUIPE</small><span id="points">0</span></div><div id="cards"></div><div id="shouts"></div>
+<section id="hud" hidden><div id="gauge"><div><div id="fill"></div></div></div><div id="score"><small>ÉQUIPE</small><span id="points">0</span></div><div id="cards"></div><div id="shouts"></div><p id="order"></p>
 <p id="move"></p><div id="strip"><div id="target"></div></div><div id="bar"></div><button id="pause" aria-label="Pause">II</button></section>
 <div id="big"></div>
 <section id="hold" hidden><h2>Pause</h2><button class="go" id="resume">Reprendre</button><button class="back">Quitter</button></section>
 <section id="end" hidden><div id="result"><h2 id="titleEnd"></h2><div id="stars"></div><p id="total"></p></div><div class="side"><div id="clip" hidden><video id="replay" playsinline controls loop></video><div class="row"><span id="saved">Votre danse</span><div class="row"><button id="share" hidden>Partager</button><button class="go" id="save">Garder la vidéo</button></div></div></div><div class="row"><button class="back">Changer de titre</button><button class="go" id="again">Rejouer</button></div></div></section>
 <audio id="audio" preload="auto"></audio>
-<script src="dancers-data.js"></script><script src="dancers.js"></script><script src="stage.js"></script><script src="camera.js"></script><script src="game.js"></script></html>
+<script src="dancers-data.js"></script><script src="dancers.js"></script><script src="stage.js"></script><script src="camera.js"></script><script src="kata.js"></script><script src="game.js"></script></html>
