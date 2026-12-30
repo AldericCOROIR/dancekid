@@ -16,7 +16,7 @@ Le calibrage reste valable pour les chansons suivantes. « Recalibrer » le refa
 
 ## Kata de combat
 
-Le choix se fait en haut des titres. Après le calibrage, les joueurs sont détourés et placés dans un canyon de dessin animé, agrandis à la taille des héros. En 80 secondes : gardes, coups, trois éveils (cheveux noirs puis dorés à 16 s, éclairs bleus à 32 s, intensification à 44 s), une vague d’énergie, puis une étoile commune lancée sur le météore. À gauche des joueurs, un coach en 3D fait chaque geste en même temps qu’eux. Le filtre adapte aux joueurs le kimono orange, le col, la ceinture bleue et les coiffures des références fournies. Le pantalon est recoloré dans la silhouette. La position des mèches est estimée à partir du contour de la tête, sans reconnaissance faciale. Les mains levées et les silhouettes qui se croisent peuvent perturber le suivi.
+Le choix se fait en haut des titres. Après le calibrage, les joueurs sont détourés et placés dans un canyon de dessin animé, agrandis à la taille des héros. En 80 secondes : gardes, coups, trois éveils (cheveux noirs puis dorés à 16 s, éclairs bleus à 32 s, intensification à 44 s), une vague d’énergie, puis une étoile commune lancée sur le météore. À gauche, le coach 3D en kimono orange montre le Kaméhaméha. Dès 46 s, fléchissez les genoux et réunissez les mains en coupe près de la hanche. À 52 s, projetez les deux paumes vers l’avant et maintenez la position jusqu’à la fin du rayon. Le filtre adapte aux joueurs le kimono orange, le col, la ceinture bleue et les coiffures des références fournies. Le pantalon est recoloré dans la silhouette. La position des mèches est estimée à partir du contour de la tête, sans reconnaissance faciale. Les mains levées et les silhouettes qui se croisent peuvent perturber le suivi.
 
 Les points récompensent la participation : 40 pour être là, 70 pour bouger, 100 pour une posture proche. La vidéo gardée est celle du spectacle complet, effets compris. Sans caméra, les danseurs 3D jouent les gardiens. Le détourage dépend du calibrage : une pièce éclairée, un téléphone fixe et des vêtements différents du mur donnent les meilleurs contours. Le mode contient des éclairs et quelques flashs espacés.
 
@@ -40,6 +40,7 @@ Aucune permission micro. Internet sert uniquement aux mises à jour : `Updater.j
 | `assets/kata.js` | kata : déroulé, repères du corps, tenues, pouvoirs |
 | `assets/camera.js` | caméra, calibrage, silhouettes, notation, enregistrement |
 | `tools/characters.py` | modèles 3D des danseurs, produit `assets/dancers-data.js` (Python et numpy) |
+| `tools/coach.py` | modèle articulé du coach du Kata, produit `assets/coach-data.js` avec Python et numpy |
 | `tools/kata_music.py` | musique du kata, calée sur le déroulé (numpy et ffmpeg) |
 | `Updater.java`, `assets/update.js` | mise à jour depuis GitHub Releases, bouton du menu |
 | `Main.java` | enveloppe Android : autorisations, choix de fichier, galerie, partage |

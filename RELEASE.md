@@ -1,5 +1,8 @@
-## DanceKid 3.4
+## DanceKid 3.5
 
-- **Bouton de mise à jour** en haut du menu. L'appli cherche une nouvelle version au lancement et propose de la télécharger.
+Le coach du Kata porte le kimono orange, la ceinture et les bottes bleues. Ses cheveux en pointes deviennent dorés au premier éveil.
 
-**Installation** : désinstallez l'ancienne version, puis ouvrez l'APK.
+- À 46 secondes, pliez les genoux et réunissez les mains à la hanche. La boule bleue se forme entre les paumes du coach.
+- À 52 secondes, poussez les mains vers l’avant pour lancer le Kaméhaméha. Gardez les bras tendus jusqu’à la fin du rayon.
+
+Utilisez le bouton de mise à jour de DanceKid. Si la signature a changé, sauvegardez vos clips et suivez le message de l’application pour réinstaller l’APK.

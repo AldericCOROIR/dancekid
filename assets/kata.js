@@ -5,7 +5,7 @@
 const SCRIPT=[[0,'garde'],[4,'garde-'],[8,'charge'],[12,'charge'],[16,'bloc'],[20,'poing'],[22,'poing-'],[24,'poing'],[26,'poing-'],[28,'charge'],[32,'eveil'],
  [36,'garde'],[40,'pied'],[44,'pied-'],[48,'poing'],[50,'poing-'],[52,'poing'],[54,'poing-'],[56,'bloc'],[60,'charge'],[64,'eveil'],
  [68,'garde-'],[72,'pied'],[76,'pied-'],[80,'charge'],[84,'charge'],[88,'eveil'],
- [92,'orbe'],[96,'orbe'],[100,'orbe'],[104,'vague'],[108,'vague'],[112,'vague'],[116,'ciel'],[120,'ciel'],[124,'ciel'],[128,'ciel'],[132,'ciel'],[136,'lancer'],[140,'eveil'],[144,'victoire'],[148,'victoire-'],[152,'victoire']];
+ [92,'orbe'],[104,'vague'],[116,'ciel'],[120,'ciel'],[124,'ciel'],[128,'ciel'],[132,'ciel'],[136,'lancer'],[140,'eveil'],[144,'victoire'],[148,'victoire-'],[152,'victoire']];
 const AWAKE=[32,64,88],WAVE=[104,115],GATHER=[116,136],IMPACT=140,END=157;
 const HEROES=[
  {name:'Foudre',col:'#38d6ff',deep:'#2a36d8',light:'#e6fbff',trim:'#5184df',scarf:['#122f85','#2051b4']},
@@ -210,7 +210,7 @@ class Kata{
   this.follow(dt);
   // Great moments: few flashes, soft ones, spaced by several seconds
   AWAKE.forEach((t,k)=>{if(cross(t)){st.white=.30;st.impact=k===2?1:.8;st.speed=1;this.anchors.forEach((a,i)=>{if(a.seen){this.shock([a.x,.9,.15],2.3+k*.4,HEROES[i]);st.hits[i]=1;this.debris(i,18+k*10)}});this.onshout?.(['ÉVEIL DORÉ !','FOUDRE BLEUE !','PLEINE PUISSANCE !'][k])}});
-  if(cross(WAVE[0])){st.speed=1;st.impact=.7;this.onshout?.('VAGUE STELLAIRE !')}
+  if(cross(WAVE[0])){st.speed=1;st.impact=.7;this.onshout?.('KAMÉHAMÉHA !')}
   if(cross(GATHER[1])){st.speed=1;st.impact=.8;this.onshout?.('NOVA DES HÉROS !')}
   if(cross(IMPACT)){st.white=.85;st.speed=1;this.onshout?.('BOUUUM !');st.burst();for(let k=0;k<3;k++)this.shocks.push({at:METEOR,size:9+k*4,age:-k*.18,life:1.3,h:HEROES[k]})}
   for(const [b,id] of SCRIPT)if(/^(poing|pied)/.test(id)&&cross(b)){const right=id.endsWith('-')?0:1;this.anchors.forEach((a,i)=>{if(!a.seen)return;const h=a.hands[right];this.shock([h[0],h[1],.2],.75,HEROES[i]);this.strikes.push({i,from:[h[0],h[1],.1],age:0,side:right?1:-1})})}
@@ -222,14 +222,25 @@ class Kata{
    if(a.seen&&p.nova>0&&p.fly<=0&&Math.random()<dt*46){const h=a.hands[Math.random()*2|0],s=this.star(p);st.emit({p:[h[0],h[1],.05],v:V3.mul(V3.sub(s,[h[0],h[1],0]),1.25),life:.8,size:.055,c:hex(HEROES[i].light),shape:3})}
    if(a.seen&&p.orb>.02&&beat<WAVE[0]&&Math.random()<dt*60){const o=this.core(a),q=Math.random()*6.28,r=.5+Math.random()*.4;st.emit({p:[o[0]+Math.cos(q)*r,o[1]+Math.sin(q)*r,.25],v:[-Math.cos(q)*r*2,-Math.sin(q)*r*2,0],life:.48,size:.05,c:hex(HEROES[i].col),shape:3})}});
   // The coach stands on the left and powers up with the players
-  if(this.filmed)st.flash[3]=clamp(this.level/3)*.45;
+  st.coachGold=ease((this.level-.35)/.56);
+  if(this.filmed)st.flash[3]=clamp(this.level/3)*.22;
   this.boltAge+=dt;if(this.boltAge>.115){this.boltAge=0;this.strikeLightning()}
   this.weave(dt)
  }
  shock(at,size,h){this.shocks.push({at,size,h,age:0,life:.62})}
  debris(i,n){const a=this.anchors[i];for(let k=0;k<n;k++){const q=Math.random()*6.28,s=1+Math.random()*2.4;this.stage.emit({p:[a.x+Math.cos(q)*.4,.05,Math.sin(q)*.4],v:[Math.cos(q)*s,2.2+Math.random()*3,Math.sin(q)*s*.6],g:-6.5,life:1.3,size:.03+Math.random()*.05,c:Math.random()<.5?[.85,.46,.42]:[.45,.2,.42],shape:0,spin:(Math.random()-.5)*14,drag:.5})}}
  star(p){const g=[0,2.98+.10*Math.sin(this.beat*Math.PI/2),-.35];if(p.fly<=0)return g;const t=p.fly*p.fly,m=[0,5.2,-6];return V3.mix(V3.mix(g,m,t),V3.mix(m,METEOR,t),t)}
- core(a){return [a.x,(a.neck[1]+a.hip[1])/2-.03,.22]}
+ core(a){
+  // The cutout cannot distinguish overlapping hands: use the hip as fallback.
+  const k=ease((this.beat-103.1)/.9);
+  return V3.mix([a.hip[0]-.218,a.hip[1]+.052,.23],[a.neck[0]+.28,a.neck[1]-.06,.32],k)
+ }
+ coachOrb(){
+  const d=this.stage.coach;
+  const palm=(n,s)=>V3.add(d.p[BONE[n]],Q.rot(d.q[BONE[n]],[.071*s,0,0]));
+  const at=V3.mix(palm('handL',1),palm('handR',-1),.5);
+  at[2]+=.05;return at
+ }
  /** The 3D dancers play the guardians: silhouettes and anchors come from their skeletons. */
  fromDancers(){
   const c=this.pen,lanes=[],s=.0205;
@@ -312,6 +323,10 @@ class Kata{
    light();const glow=.035+.030*clamp(L)+.02*pulse;if(L>.2)for(const q of a.hands)quad('burst',[q[0],q[1],.1],[glow*2.1,glow*2.1],{uKind:{int:0},uPower:1,...look(i)});
    if(p.orb>.01){fire();const o=this.core(a),r=(.07+.17*p.orb)*(1+.06*Math.sin(time*31));quad('burst',o,[r*1.55,r*1.55],{uKind:{int:0},uPower:1,...look(i)})}
   }
+  if(this.filmed&&p.orb>.01){
+   const o=this.coachOrb(),r=(.105+.094*p.orb)*(1+.045*Math.sin(time*18));
+   fire();quad('burst',o,[r,r],{uKind:{int:0},uPower:1,uCol:[.05,.68,1],uDeep:[.05,.21,1],uLight:[.84,1,1]})
+  }
   g.enable(g.DEPTH_TEST);
   if(p.beam>.01)this.beams(VP,who,p,time);
   for(const s of this.strikes){const t=s.age/.75,q=V3.mix(s.from,METEOR,t*t);q[0]+=s.side*Math.sin(t*3.14)*1.1;light();quad('burst',q,[.26+t*.5,.26+t*.5],{uKind:{int:0},uPower:1,...look(s.i)})}
@@ -348,7 +363,8 @@ class Kata{
  /** Three beams rise from the hands, twist together and hit the meteor. */
  beams(VP,who,p,time){
   const g=this.stage.gl,d=this.strip.data;let n=0;const reach=clamp((this.beat-WAVE[0]+.1)/1.1);
-  for(const i of who){const a=this.anchors[i],o=[(a.hands[0][0]+a.hands[1][0])/2,Math.max(a.neck[1]-.05,(a.hands[0][1]+a.hands[1][1])/2),.3],c=hex(HEROES[i].col),m=[o[0]*1.35+(i-1)*.5,o[1]+1.5,-3.2],N=26;let prev=null;
+  for(const i of this.filmed?[...who,3]:who){
+   const o=i===3?this.coachOrb():this.core(this.anchors[i]),c=i===3?[.08,.67,1]:hex(HEROES[i].col),m=[i===3?o[0]+1.75:o[0]*1.35+(i-1)*.5,o[1]+1.5,-3.2],N=26;let prev=null;
    for(let j=0;j<=N;j++){const t=j/N*reach,q=V3.mix(V3.mix(o,m,t),V3.mix(m,METEOR,t),t),tw=Math.sin(t*3.14)*.42,an=t*9-time*5+i*2.09;q[0]+=Math.cos(an)*tw;q[1]+=Math.sin(an)*tw;const w=(.15+.62*t+.05*Math.sin(time*40+j))*p.beam;prev&&(()=>{const u=V3.norm(V3.cross(V3.sub(q,prev.q),[0,0,1])),L=[V3.mad(prev.q,prev.u||u,-prev.w),V3.mad(prev.q,prev.u||u,prev.w),V3.mad(q,u,w),V3.mad(q,u,-w)];for(const [k,x,v] of [[0,prev.t,0],[1,prev.t,1],[2,t,1],[0,prev.t,0],[2,t,1],[3,t,0]]){d.set([...L[k],...c,p.beam,x*4,v],n);n+=9}prev.next=u})();prev={q,w,t,u:prev?.next}}
   }
   this.push(n);g.blendFuncSeparate(g.ONE,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE);this.stage.use('beam',{uVP:VP,uTime:time});g.drawArrays(g.TRIANGLES,0,n/9);

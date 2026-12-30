@@ -137,8 +137,13 @@ const KATA={
  poing:{name:'Poing',say:'Coup de poing !',hits:[0],keys:[[0,{b:[.17,-.19,0],h:[0,14,0],c:[2,26,-8],d:[0,30,0],l:[.46,.08,.06],r:[-.02,-.12,.20],fl:[.40,.03,0,50],fr:[.30,0,0,8]}],[1.2,{b:[.02,-.14,0],l:'guard',r:'guard',fl:[.32,0],fr:[.30,0]}]]},
  pied:{name:'Pied',say:'Coup de pied !',hits:[0],keys:[[-1,{b:[-.10,-.08,0],c:[4,0,4],l:'guard',r:'guard',fl:[.14,.16,.40],fr:[.10,0]}],[0,{b:[-.16,.02,0],h:[0,0,-16],c:[0,-8,20],d:[0,26,-4],l:[.20,-.02,.16],r:[.10,-.05,.22],fl:[.66,.02,.50,60],fr:[.06,0,0,25]}],[1.4,{b:[-.06,-.10,0],c:[4,0,4],l:'guard',r:'guard',fl:[.22,.10,.10],fr:[.10,0]}],[2.4,{b:[0,-.16,0],c:[5,0,0],l:'guard',r:'guard',...wide}]]},
  bloc:{name:'Bouclier',say:'Bouclier ! Croise les bras !',hits:[0],keys:[[0,{b:[0,-.22,0],h:[4,0,0],c:[6,0,0],d:[-8,0,0],l:[-.20,.30,.18],r:[-.20,.30,.22],...wide}],[2.4,{b:[0,-.26,0],h:[4,0,0],c:[8,0,0],d:[-8,0,0],l:[-.20,.29,.18],r:[-.20,.29,.22],...wide}]]},
- orbe:{name:'Énergie',say:'Rassemble l’énergie entre tes mains !',hits:[0],keys:[[0,{b:[0,-.26,0],h:[6,0,0],c:[10,0,0],d:[6,0,0],l:[.02,-.10,.32],r:[.02,-.10,.32],...wide}],[2,{b:[0,-.30,0],h:[8,0,0],c:[12,0,0],d:[2,0,0],l:[.07,-.08,.32],r:[.07,-.08,.32],...wide}]]},
- vague:{name:'Vague stellaire',say:'Vague stellaire ! Tends les mains !',hits:[0],keys:[[-.8,{b:[0,-.30,-.04],h:[8,0,0],c:[16,0,0],l:[-.08,-.14,.18],r:[-.08,-.14,.18],...wide}],[0,{b:[0,-.16,.05],h:[-2,0,0],c:[-4,0,0],d:[-12,0,0],l:[-.06,.24,.36],r:[-.06,.24,.36],fl:[.32,.06,0,30],fr:[.30,-.08,0,25]}],[3,{b:[0,-.18,.05],h:[-2,0,0],c:[-6,0,0],d:[-14,0,0],l:[-.06,.26,.35],r:[-.06,.26,.35],fl:[.32,.06,0,30],fr:[.30,-.08,0,25]}]]},
+ orbe:{name:'Kaméhaméha',say:'Mains en coupe à la hanche !',hits:[0,4,8],keys:[
+   [-1.6,{...wide,b:[0,-.16,0],l:[-.09,-.09,.34],r:[-.09,-.09,.34]}],
+   ...[0,2,4,6,8,10,11.1].map(t=>[t,{b:[-.08,-.27-.04*(t/11),0],h:[4,-22,-3],c:[6,-24,4],d:[0,31,0],
+    l:[-.33,-.18,.19],r:[.06,-.34,.14],fl:[.36,.14,0,26],fr:[.36,-.14,0,34],cup:1}])]},
+ vague:{name:'Kaméhaméha !',say:'Pousse les deux mains devant toi !',hits:[0,4,8],keys:[
+   ...[0,1.3,4,8,10.7].map(t=>[t,{b:[.08,-.18+(t===0?.04:0),.04],h:[4,28,2],c:[6,19,-3],d:[-8,20,0],
+    l:[-.10,.03,.42],r:[-.10,.03,.42],fl:[.36,.14,0,26],fr:[.36,-.14,0,34],cup:1,thrust:1}])]},
  ciel:{name:'Nova',say:'Levez les bras ! Donnez votre énergie !',hits:[0],keys:[[0,{b:[0,-.08,0],c:[-8,0,0],d:[-22,0,0],l:[.20,.41,.04],r:[.20,.41,.04],fl:[.28,0,0,24],fr:[.28,0,0,24]}],[2,{b:[0,-.13,0],c:[-10,0,0],d:[-26,0,0],l:[.24,.38,.05],r:[.24,.38,.05],fl:[.28,0,0,24],fr:[.28,0,0,24]}]]},
  lancer:{name:'Nova des héros',say:'Lancez la Nova !',hits:[0],keys:[[-.7,{b:[0,-.04,-.05],h:[-6,0,0],c:[-16,0,0],l:[.12,.44,-.05],r:[.12,.44,-.05],...wide}],[0,{b:[0,-.26,.05],h:[10,0,0],c:[18,0,0],d:[-14,0,0],l:[.12,-.05,.42],r:[.12,-.05,.42],fl:[.34,.10,0,35],fr:[.32,-.12,0,20]}],[2.6,{b:[0,-.20,.05],h:[8,0,0],c:[12,0,0],d:[-14,0,0],l:[.14,.04,.42],r:[.14,.04,.42],fl:[.34,.10,0,35],fr:[.32,-.12,0,20]}]]},
  victoire:{name:'Victoire',say:'Vous avez sauvé le monde !',hits:[0],keys:[[0,{b:[.07,-.06,0],h:[0,0,5],c:[-10,-8,5],d:[-16,-14,0],r:[.12,.44,.03],l:'hip',fl:[.26,.03,0,30],fr:[.26,0,0,25]}],[2.4,{b:[.07,-.09,0],h:[0,0,5],c:[-12,-8,5],d:[-18,-14,0],r:[.13,.43,.03],l:'hip',fl:[.26,.03,0,30],fr:[.26,0,0,25]}]]}
@@ -154,9 +159,9 @@ const NEUTRAL={b:[0,-.05,0],h:[0,0,0],c:[2,0,0],d:[0,0,0],l:'down',r:'down',fl:[
 function encode(k,flip){
  const g=n=>k[n]??NEUTRAL[n],hand=n=>typeof g(n)==='string'?HANDS[g(n)]:g(n),f=n=>{const v=g(n);return [v[0],v[1],v[2]||0,(v[3]??12)]};
  const s=flip?-1:1,b=g('b'),r3=n=>{const v=g(n);return [v[0]*RAD,v[1]*RAD*s,v[2]*RAD*s]};
- return [b[0]*s,b[1]<0?b[1]*(.55-b[1]*.6):b[1],b[2],...r3('h'),...r3('c'),...r3('d'),...hand(flip?'r':'l'),...hand(flip?'l':'r'),...f(flip?'fr':'fl'),...f(flip?'fl':'fr'),g('y')*RAD*s,g('j')]
+ return [b[0]*s,b[1]<0?b[1]*(.55-b[1]*.6):b[1],b[2],...r3('h'),...r3('c'),...r3('d'),...hand(flip?'r':'l'),...hand(flip?'l':'r'),...f(flip?'fr':'fl'),...f(flip?'fl':'fr'),g('y')*RAD*s,g('j'),k.cup||0,k.thrust||0]
 }
-const YAW=26,JUMP=27,FEET=18,WIDTH=28;
+const YAW=26,JUMP=27,FEET=18,CUP=28,THRUST=29,WIDTH=30;
 /** Lays a routine on a timeline: spline keys for the body, pictograms for the players. */
 function choreograph(routine,beats){
  return arrange(Array.from({length:Math.max(1,Math.floor((beats-3)/4))},(_,n)=>[4*n,routine[n%routine.length]]),MOVES,Math.max(1,Math.floor((beats-3)/4))*4)
@@ -246,7 +251,11 @@ class Dancer{
    const h=[x[o]*s,x[o+1],x[o+2]],lift=clamp((x[o+1]+.1)/.55,-.2,1),clav='clav'+k,arm='arm'+k,fore='fore'+k,hand='hand'+k;
    attach(clav,'chest',Q.euler(0,-s*clamp(x[o+2],-.2,.4)*.45,s*(lift*.42+g*.05*down)));
    w[B[arm]]=V3.add(w[B[clav]],Q.rot(q[B[clav]],V3.sub(restOf(arm),restOf(clav))));
-   const S=w[B[arm]],to=Q.rot(facing,h),len=clamp(V3.len(to),.10,UPPER+FORE-.004),axis=V3.norm(to);
+   // The two wrists share a moving target, independent of shoulder rotation.
+   const S=w[B[arm]],cup=clamp(p[CUP]),thrust=clamp(p[THRUST]);
+   const load=[-.228+.016*s,-.218+.099*s,.178],fire=[.312+.04*s,.042+.065*s,.344];
+   const aimAt=V3.add(w[B.chest],V3.mix(load,fire,thrust));
+   const to=V3.mix(Q.rot(facing,h),V3.sub(aimAt,S),cup),len=clamp(V3.len(to),.10,UPPER+FORE-.004),axis=V3.norm(to);
    // Elbow direction: out and down, further back when the hand comes close to the body
    const inward=clamp(-x[o]*3+.3),raised=clamp(x[o+1]*2.4);
    let pole=Q.rot(facing,[s*(.75+.35*raised),-.75+.35*raised,-.55+.25*raised-.35*inward*(1-raised)]);
@@ -259,7 +268,17 @@ class Dancer{
    if(prev&&dt>1e-4&&!still){const f=1-Math.exp(-dt*22);for(let i=0;i<3;i++)vel[i]+=((W[i]-prev[i])/dt-vel[i])*f}else vel.fill(0);
    this.handAt[j]=W;
    const speed=V3.len(vel),aim=V3.norm(V3.mad(df,vel,-.13/Math.max(1,speed*.28)));
-   q[B[hand]]=Q.mul(Q.arc(df,aim),q[B[fore]])
+   q[B[hand]]=Q.mul(Q.arc(df,aim),q[B[fore]]);
+   if(cup>.01){
+    // Roll the palms inward around the orb and flatten them during release.
+    const tip=V3.norm(V3.mix([.80,-.30*s,.48],[.06,.96,.04*s],thrust));
+    const inward=V3.mix([0,-s,0],[.65,0,.76],thrust);
+    const normal=V3.norm(V3.cross(tip,V3.cross(inward,tip)));
+    const hold=Q.frame(d0,[0,-1,0],tip,normal),start=q[B[hand]];
+    const sign=hold.reduce((n,x,k)=>n+x*start[k],0)<0?-1:1;
+    const blend=start.map((x,k)=>x*(1-cup)+hold[k]*sign*cup);
+    const norm=Math.hypot(...blend);q[B[hand]]=blend.map(v=>v/norm)
+   }
   });
   [['L',1,FEET],['R',-1,FEET+4]].forEach(([k,s,o])=>{
    const thigh='thigh'+k,shin='shin'+k,foot='foot'+k,toe='toe'+k,lift=p[o+2]+air,yaw=s*p[o+3]*RAD;
