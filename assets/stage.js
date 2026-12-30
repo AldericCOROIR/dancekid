@@ -8,6 +8,8 @@ const WARDROBE=[
  {line:'#ff4fc6',mats:{0:['#ffe3d6','#f59cb8',8],1:['#ff3fa6','#ffb02e',11],2:['#ffe14a','#ffb02e',4,16],3:['#8f4dff','#ff4fc6',1,0,.6],13:['#7a2bd6','#7a2bd6',0],4:['#25e6e0','#25e6e0',0,0,.5],5:['#ff2f92','#8f35ff',12],6:['#25e6e0','#ffffff',3,11],7:['#ffffff','#ffd9f1',0,0,.5],8:['#ff2f92','#ff2f92',0,0,.4],9:['#19d8ff','#8b5cff',7,0,1],10:['#ffffff','#ffffff',0,0,.6],11:['#ffffff','#ffe3f4',0,0,.3],12:['#ff4fc6','#ff4fc6',0,0,.4,.5]}},
  {line:'#ffc43a',mats:{0:['#b8714a','#8d4a3a',8],1:['#ff8a1f','#e0367a',11],2:['#ffc928','#ff8a1f',10],3:['#ff8a1f','#ff6a3a',1],13:['#ffc928','#ff4f6a',2,7],4:['#ffffff','#ffffff',0],5:['#5a35d8','#20d6c8',5,17],6:['#ffffff','#ff4f6a',3,14],7:['#20d6c8','#1696e8',1,0,.6],8:['#ffffff','#ffffff',0,0,.3],9:['#1c1440','#7a4dff',7,0,1],10:['#ffe98a','#ffc43a',0,0,1],11:['#2b1a6b','#2b1a6b',0,0,.7],12:['#20f0dc','#20f0dc',0,0,.5,.7]}}
 ];
+// The coach of the kata: Nova's model in a training outfit of its own
+const COACH={model:0,line:'#a6ff5c',mats:{0:['#ffe3d6','#f59cb8',8],1:['#8f5cff','#ff7ad0',11],2:['#ffffff','#d9ccff',1,0,.4],3:['#7a3df0','#5a1fb0',9],13:['#ffffff','#8f5cff',2,9,.4],4:['#a6ff5c','#a6ff5c',0,0,.4],5:['#5a1fb0','#a6ff5c',6],6:['#fff','#fff',0],7:['#a6ff5c','#39c46a',1,0,.6],8:['#ffffff','#ffffff',0,0,.3],9:['#a6ff5c','#ffe14a',7,0,1],10:['#fff','#fff',0],11:['#a6ff5c','#a6ff5c',0,0,.7],12:['#ffffff','#ffffff',0,0,.4,.6]}};
 const hex=h=>{h=h.length===4?'#'+[...h.slice(1)].map(c=>c+c).join(''):h;return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)};
 
 // ---------- worlds
@@ -149,7 +151,7 @@ float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 `;
 const SHADER={
- dancer:[`uniform mat4 uVP;uniform vec4 uBones[108];uniform int uMode;uniform vec2 uRes;uniform vec3 uSun;uniform float uLine;uniform vec4 uPlace;
+ dancer:[`uniform mat4 uVP;uniform vec4 uBones[108];uniform int uMode;uniform vec2 uRes;uniform vec3 uSun;uniform float uLine;
 layout(location=0)in vec4 aPos;layout(location=1)in vec4 aNor;layout(location=2)in uvec4 aIdx;layout(location=3)in vec4 aWgt;
 out vec3 vN,vW,vR;out float vAO;flat out int vM;
 void main(){vec3 r=aPos.xyz*(32767./16000.);vec4 p=vec4(r,1.);vec3 n=aNor.xyz;vec3 P=vec3(0),N=vec3(0);
@@ -157,7 +159,6 @@ void main(){vec3 r=aPos.xyz*(32767./16000.);vec4 p=vec4(r,1.);vec3 n=aNor.xyz;ve
  N=normalize(N);vR=r;vN=N;vW=P;vAO=aPos.w;vM=int(aNor.w*127.+.5);
  if(uMode==2){float y=max(P.y,0.);P=vec3(P.x-uSun.x*y*.55,.012,P.z+.62*y);} // shadow falls towards the players
  if(uMode==3)P.y=-P.y;
- if(uMode==5)P=P*uPlace.w+uPlace.xyz;
  gl_Position=uVP*vec4(P,1.);
  if(uMode==1){vec4 c=uVP*vec4(P+N*.02,1.);vec2 d=(c.xy/c.w-gl_Position.xy/gl_Position.w)*uRes;gl_Position.xy+=d/max(length(d),.001)*uLine/uRes*2.*gl_Position.w;}
 }`,`uniform int uMode;uniform vec3 uEye,uSun,uLight,uShade,uRim,uLineCol;uniform vec4 uMat[48];uniform float uGi;uniform float uBeat,uFlash,uTime;
@@ -166,7 +167,6 @@ float star(vec2 p,float r){float a=atan(p.x,p.y),k=6.28318/5.;a=mod(a+k*.5,k)-k*
 void main(){
  if(uMode==1){o=vec4(uLineCol,.42+.5*uFlash);return;}
  if(uMode==2){o=vec4(uShade*.22,.52);return;}
- if(uMode==5){vec3 n=normalize(vN);float f=pow(1.-abs(dot(n,normalize(uEye-vW))),1.6);float l=.75+.25*sin(vW.y*26.-uTime*5.);float al=(.50+.62*f)*l;o=vec4(mix(uLineCol*.75,vec3(1.),f*.65)*al,al);return;} // spirit guide
  int k=vM*3;vec3 A=uMat[k].rgb,B=uMat[k+1].rgb,c=A;vec4 m=uMat[k+2];int p=int(m.x+.5);float s=m.y,gloss=m.z,glow=m.w;vec3 r=vR;
  vec3 N=normalize(vN),E=normalize(uEye-vW);if(uMode==3)E.y=-E.y;float ny=N.y,nv=max(dot(N,E),0.);
  if(p==1)c=mix(B,A,smoothstep(.95,1.35,r.y)+smoothstep(.16,.02,r.y));
@@ -306,13 +306,14 @@ const mat4={
   return new Float32Array(o)}
 };
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const palette=look=>{const mats=new Float32Array(48*4);for(const [slot,[a,b,p=0,s=0,gl=0,w=0]] of Object.entries(look.mats)){mats.set(hex(a),slot*12);mats.set(hex(b),slot*12+4);mats.set([p,s,gl,w],slot*12+8)}return {mats,line:hex(look.line)}};
 class Stage{
  constructor(canvas){
   this.canvas=canvas;this.gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance'});
   if(!this.gl)throw Error('WebGL2');
   this.heights=[1080,900,720,600,480];this.level=2;this.generation=0;this.slow=this.fast=0;this.mirror=true;
-  this.dancers=DANCER_DATA.map((d,i)=>new Dancer(d,i));this.spirit=new Dancer(DANCER_DATA[0],1);this.mood=0;this.storm=0;this.cracks=[0,0,0];this.impact=0;this.white=0;this.particles=[];this.trails=[0,1,2,3,4,5].map(()=>[]);
-  this.hits=[0,0,0];this.flash=[0,0,0];this.speed=0;this.cam={eye:[0,1.12,5.3],at:[0,.88,0],fov:32};this.dim=1;this.fade=0;
+  this.dancers=DANCER_DATA.map((d,i)=>new Dancer(d,i));this.coach=new Dancer(DANCER_DATA[COACH.model],1);this.coached=false;this.mood=0;this.storm=0;this.cracks=[0,0,0];this.impact=0;this.white=0;this.particles=[];this.trails=[0,1,2,3,4,5].map(()=>[]);
+  this.hits=[0,0,0];this.flash=[0,0,0,0];this.speed=0;this.cam={eye:[0,1.12,5.3],at:[0,.88,0],fov:32};this.dim=1;this.fade=0;
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.lost=true});
   canvas.addEventListener('webglcontextrestored',()=>{this.lost=false;this.init();this.setWorld(this.world)});
   this.init()
@@ -326,10 +327,9 @@ class Stage{
    for(let k=0;k<4;k++)g.enableVertexAttribArray(k);
    // position and baked occlusion share a 16-bit attribute; occlusion is halved to fit
    g.vertexAttribPointer(0,4,g.SHORT,true,20,0);g.vertexAttribPointer(1,4,g.BYTE,true,20,8);g.vertexAttribIPointer(2,4,g.UNSIGNED_BYTE,20,12);g.vertexAttribPointer(3,4,g.UNSIGNED_BYTE,true,20,16);
-   buffer(g.ELEMENT_ARRAY_BUFFER,tris);const mats=new Float32Array(48*4);
-   for(const [slot,[a,b,p=0,s=0,gl=0,w=0]] of Object.entries(WARDROBE[i].mats)){mats.set(hex(a),slot*12);mats.set(hex(b),slot*12+4);mats.set([p,s,gl,w],slot*12+8)}
-   return {vao,n:tris.length/2,mats,line:hex(WARDROBE[i].line)}
+   buffer(g.ELEMENT_ARRAY_BUFFER,tris);return {vao,n:tris.length/2,...palette(WARDROBE[i])}
   });
+  this.coachMesh={...this.meshes[COACH.model],...palette(COACH)};
   this.empty=g.createVertexArray();
   this.glowMesh={vao:g.createVertexArray(),data:new Float32Array(9*6*400)};g.bindVertexArray(this.glowMesh.vao);this.glowMesh.buf=buffer(g.ARRAY_BUFFER,this.glowMesh.data.byteLength,g.DYNAMIC_DRAW);
   [[0,3,0],[1,4,12],[2,2,28]].forEach(([l,n,o])=>{g.enableVertexAttribArray(l);g.vertexAttribPointer(l,n,g.FLOAT,false,36,o)});
@@ -414,14 +414,11 @@ class Stage{
   for(const p of list){p.age+=dt;if(p.age>=p.life)continue;const k=Math.exp(-p.drag*dt);for(let i=0;i<3;i++)p.v[i]*=k;p.v[1]+=p.g*dt;p.p=V3.mad(p.p,p.v,dt);p.rot+=p.spin*dt;if(p.p[1]<.01&&p.g){p.p[1]=.01;p.v=[0,0,0];p.spin=0}list[n++]=p}
   list.length=n
  }
+ /** 3D characters on stage: the dancers, unless players are filmed, and the coach beside them. */
+ get cast(){return [...(this.absent?[]:this.dancers.map((d,i)=>({d,m:this.meshes[i],i}))),...(this.coached?[{d:this.coach,m:this.coachMesh,i:3}]:[])]}
  drawDancers(mode,shared){
   const g=this.gl,u=this.use('dancer',{...shared,uMode:{int:mode}});
-  this.dancers.forEach((d,i)=>{const m=this.meshes[i];this.set(u,'uBones',d.matrices);if(mode===0||mode===3)this.set(u,'uMat',m.mats);this.set(u,'uLineCol',m.line);this.set(u,'uFlash',this.flash[i]);if(mode<2)g.stencilFunc(mode?g.NOTEQUAL:g.ALWAYS,i+1,255);g.bindVertexArray(m.vao);g.drawElements(g.TRIANGLES,m.n,g.UNSIGNED_SHORT,0)})
- }
- /** Large luminous guides that show the moves behind filmed players. */
- spirits(places,shared,color){
-  const g=this.gl,u=this.use('dancer',{...shared,uMode:{int:5},uLineCol:color}),m=this.meshes[0];g.bindVertexArray(m.vao);this.set(u,'uBones',this.spirit.matrices);
-  for(const p of places){g.uniform4fv(u.uPlace,p);g.colorMask(false,false,false,false);g.depthMask(true);g.drawElements(g.TRIANGLES,m.n,g.UNSIGNED_SHORT,0);g.colorMask(true,true,true,true);g.depthMask(false);g.drawElements(g.TRIANGLES,m.n,g.UNSIGNED_SHORT,0)}
+  for(const {d,m,i} of this.cast){this.set(u,'uBones',d.matrices);if(mode===0||mode===3)this.set(u,'uMat',m.mats);this.set(u,'uGi',i<3?shared.uGi:0);this.set(u,'uLineCol',m.line);this.set(u,'uFlash',this.flash[i]);if(mode<2)g.stencilFunc(mode?g.NOTEQUAL:g.ALWAYS,i+1,255);g.bindVertexArray(m.vao);g.drawElements(g.TRIANGLES,m.n,g.UNSIGNED_SHORT,0)}
  }
  lights(w,beat,pulse,eye){
   const o=this.glowMesh.data;let n=0;const put=(p,c,a,u,g)=>{o.set([p[0],p[1],p[2],c[0],c[1],c[2],a,u,g],n);n+=9},quad=(a,b,c,d,col,a0,a1,g=.5)=>{if(n>o.length-60)return;put(a,col,a0,0,g);put(b,col,a0,1,g);put(c,col,a1,1,g);put(a,col,a0,0,g);put(c,col,a1,1,g);put(d,col,a1,0,g)};
@@ -445,18 +442,18 @@ class Stage{
   const dancer={...world,uGi:this.world===3?1:0,uBeat:pulse,uRes:[this.w,this.h],uLine:this.h*.0052};
   g.disable(g.BLEND);g.enable(g.DEPTH_TEST);g.depthMask(true);g.disable(g.STENCIL_TEST);g.enable(g.CULL_FACE);
   g.bindFramebuffer(g.FRAMEBUFFER,T.reflect.f);g.viewport(0,0,T.reflect.w,T.reflect.h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-  if(this.mirror&&!this.absent){g.frontFace(g.CW);g.colorMask(true,true,true,true);this.drawDancers(3,dancer);g.frontFace(g.CCW)}
+  if(this.mirror){g.frontFace(g.CW);g.colorMask(true,true,true,true);this.drawDancers(3,dancer);g.frontFace(g.CCW)}
   g.bindFramebuffer(g.FRAMEBUFFER,T.main.f);g.viewport(0,0,this.w,this.h);g.clearStencil(0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT|g.STENCIL_BUFFER_BIT);
   // Dancers first: they hide most of the scenery and save fill rate
-  g.enable(g.STENCIL_TEST);g.stencilOp(g.KEEP,g.KEEP,g.REPLACE);g.stencilMask(255);if(!this.absent)this.drawDancers(0,dancer);
-  g.stencilMask(0);g.disable(g.CULL_FACE);if(!this.absent)this.drawDancers(1,dancer);g.disable(g.STENCIL_TEST);g.stencilMask(255);
+  g.enable(g.STENCIL_TEST);g.stencilOp(g.KEEP,g.KEEP,g.REPLACE);g.stencilMask(255);this.drawDancers(0,dancer);
+  g.stencilMask(0);g.disable(g.CULL_FACE);this.drawDancers(1,dancer);g.disable(g.STENCIL_TEST);g.stencilMask(255);
   const S=this.scenery[this.world];this.use('world',world);g.bindVertexArray(S.vao);g.drawElements(g.TRIANGLES,S.n,g.UNSIGNED_INT,0);
   const feet=layer?.feet||this.dancers.flatMap(d=>[d.p[0][0]*.75+d.home[0]*.25,d.home[2]+.02,0]);
   this.use('floor',{...world,uReflect:this.bind(0,T.reflect),uRes:[this.w,this.h],uFloor:{int:w.floor},uFeet:feet,uTints:this.meshes.flatMap(m=>m.line),uHits:this.hits,uMirror:this.mirror?1:0});g.bindVertexArray(this.empty);g.drawArrays(g.TRIANGLE_STRIP,0,4);
   g.depthFunc(g.LEQUAL);this.use('sky',{uInv:mat4.inv(VP),uEye:eye,uSunAt:w.sunAt,uSky:{int:w.sky},uTime:time,uBeat:beat,uPulse:pulse,uMood:this.mood,uStorm:this.storm});g.drawArrays(g.TRIANGLES,0,3);
   // Cast shadows once per pixel
   g.enable(g.BLEND);g.depthMask(false);g.enable(g.STENCIL_TEST);g.stencilFunc(g.EQUAL,0,255);g.stencilOp(g.KEEP,g.KEEP,g.INCR);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE);
-  if(!this.absent){const u=this.use('dancer',{...dancer,uMode:{int:2}});this.dancers.forEach((d,i)=>{this.set(u,'uBones',d.matrices);g.bindVertexArray(this.meshes[i].vao);g.drawElements(g.TRIANGLES,this.meshes[i].n,g.UNSIGNED_SHORT,0)})}
+  this.drawDancers(2,dancer);
   g.disable(g.STENCIL_TEST);
   layer?.draw({VP,eye,time,beat,pulse,dancer});
   const n=this.lights(w,beat,pulse,eye);g.bindVertexArray(this.glowMesh.vao);g.bindBuffer(g.ARRAY_BUFFER,this.glowMesh.buf);g.bufferSubData(g.ARRAY_BUFFER,0,this.glowMesh.data,0,n*9);g.blendFuncSeparate(g.ONE,g.ONE,g.ONE,g.ONE);this.use('glow',{uVP:VP});g.drawArrays(g.TRIANGLES,0,n);

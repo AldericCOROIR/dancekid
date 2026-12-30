@@ -10,13 +10,13 @@ Jeu Android en français pour un à trois enfants devant une seule caméra : dan
 
 1. Choisissez un morceau. « Ma musique » ouvre un fichier audio du téléphone : indiquez son tempo ou tapez le rythme.
 2. Posez le téléphone près de la TV, caméra vers la pièce, puis « Danser ! ». La première fois, sortez tous du cadre pendant les cinq secondes de calibrage.
-3. Un enfant par couleur : turquoise à gauche, rose au centre, jaune à droite. Reproduisez en miroir les gestes des danseurs. Le pictogramme qui arrive sur la barre blanche est la pose à atteindre.
+3. Un enfant par couleur : turquoise à gauche, rose au centre, jaune à droite. Reproduisez en miroir les gestes des danseurs. Le pictogramme qui arrive sur la barre blanche, au milieu de l’écran, est la pose à atteindre.
 
-Le calibrage reste valable pour les chansons suivantes. « Recalibrer » le refait, par exemple si le téléphone ou un meuble a bougé. « Retard TV » décale la fenêtre du score par pas de 50 ms si l’image arrive en retard sur la TV. « Sans caméra » lance la danse sans points.
+Le calibrage reste valable pour les chansons suivantes. « Recalibrer » le refait, à l’accueil ou pendant une pause. Si le téléphone ou la lumière a changé en cours de partie, le jeu se met en pause et le propose. « Retard TV » décale la fenêtre du score par pas de 50 ms si l’image arrive en retard sur la TV. « Sans caméra » lance la danse sans points.
 
 ## Kata de combat
 
-Le choix se fait en haut des titres. Après le calibrage, les joueurs sont détourés et placés dans un canyon de dessin animé, agrandis à la taille des héros. En 80 secondes : gardes, coups, trois éveils (cheveux noirs puis dorés à 16 s, éclairs bleus à 32 s, intensification à 44 s), une vague d’énergie, puis une étoile commune lancée sur le météore. Les silhouettes lumineuses sur les côtés montrent les gestes. Le filtre adapte aux joueurs le kimono orange, le col, la ceinture bleue et les coiffures des références fournies. Le pantalon est recoloré dans la silhouette. La position des mèches est estimée à partir du contour de la tête, sans reconnaissance faciale. Les mains levées et les silhouettes qui se croisent peuvent perturber le suivi.
+Le choix se fait en haut des titres. Après le calibrage, les joueurs sont détourés et placés dans un canyon de dessin animé, agrandis à la taille des héros. En 80 secondes : gardes, coups, trois éveils (cheveux noirs puis dorés à 16 s, éclairs bleus à 32 s, intensification à 44 s), une vague d’énergie, puis une étoile commune lancée sur le météore. À gauche des joueurs, un coach en 3D fait chaque geste en même temps qu’eux. Le filtre adapte aux joueurs le kimono orange, le col, la ceinture bleue et les coiffures des références fournies. Le pantalon est recoloré dans la silhouette. La position des mèches est estimée à partir du contour de la tête, sans reconnaissance faciale. Les mains levées et les silhouettes qui se croisent peuvent perturber le suivi.
 
 Les points récompensent la participation : 40 pour être là, 70 pour bouger, 100 pour une posture proche. La vidéo gardée est celle du spectacle complet, effets compris. Sans caméra, les danseurs 3D jouent les gardiens. Le détourage dépend du calibrage : une pièce éclairée, un téléphone fixe et des vêtements différents du mur donnent les meilleurs contours. Le mode contient des éclairs et quelques flashs espacés.
 

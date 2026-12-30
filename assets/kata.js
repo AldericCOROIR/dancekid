@@ -102,6 +102,7 @@ function readBody(points,lane,old){
  return {cx,hx,head,floor,H,span,hands}
 }
 
+const COACH_AT=[-2.45,0,.30];
 class Kata{
  constructor(stage,camera){
   this.stage=stage;this.camera=camera;this.filmed=false;this.level=0;this.generation=-1;
@@ -114,7 +115,7 @@ class Kata{
  rest(i){const x=(i-1)*1.4;return {x,s:.0205,head:[x,1.62],neck:[x,1.34],hip:[x,.86],hands:[[x-.3,.8],[x+.3,.8]],floor:0,tilt:0,w:.36,vx:0,seen:false}}
  /** filmed: players from the camera. Otherwise the 3D dancers take the powers, in the menu or without a camera. */
  setFilmed(on){
-  this.filmed=on;this.stage.absent=on;const c=this.camera;c.interval=on?33:66;this.bodies=[null,null,null];this.absence=[9,9,9];
+  this.filmed=on;this.stage.absent=this.stage.coached=on;const c=this.camera;c.interval=on?33:66;this.bodies=[null,null,null];this.absence=[9,9,9];
   c.onframe=on?v=>this.grab(v):null;c.onsilhouette=on?l=>this.receive(l):null;this.pending=false;this.ready=false
  }
  // ---------- graphics resources
@@ -220,6 +221,8 @@ class Kata{
    // Energy flows from the raised hands to the hero star
    if(a.seen&&p.nova>0&&p.fly<=0&&Math.random()<dt*46){const h=a.hands[Math.random()*2|0],s=this.star(p);st.emit({p:[h[0],h[1],.05],v:V3.mul(V3.sub(s,[h[0],h[1],0]),1.25),life:.8,size:.055,c:hex(HEROES[i].light),shape:3})}
    if(a.seen&&p.orb>.02&&beat<WAVE[0]&&Math.random()<dt*60){const o=this.core(a),q=Math.random()*6.28,r=.5+Math.random()*.4;st.emit({p:[o[0]+Math.cos(q)*r,o[1]+Math.sin(q)*r,.25],v:[-Math.cos(q)*r*2,-Math.sin(q)*r*2,0],life:.48,size:.05,c:hex(HEROES[i].col),shape:3})}});
+  // The coach stands on the left and powers up with the players
+  if(this.filmed)st.flash[3]=clamp(this.level/3)*.45;
   this.boltAge+=dt;if(this.boltAge>.115){this.boltAge=0;this.strikeLightning()}
   this.weave(dt)
  }
@@ -237,7 +240,7 @@ class Kata{
  /** Smooths the anchors. Filmed players are scaled to hero size, with their feet on the ground line. */
  follow(dt){
   const seen=this.absence.map(t=>t<.8);this.absence=this.absence.map(t=>t+dt);
-  if(this.filmed){const order=[0,1,2].filter(i=>seen[i]),X={1:[0],2:[-.85,.85],3:[-1.42,0,1.42]}[order.length]||[];order.forEach((i,k)=>this.x[i]+=(X[k]-this.x[i])*(1-Math.exp(-dt*2.5)))}
+  if(this.filmed){const order=[0,1,2].filter(i=>seen[i]),X={1:[.55],2:[-.35,1.45],3:[-.95,.40,1.75]}[order.length]||[];order.forEach((i,k)=>this.x[i]+=(X[k]-this.x[i])*(1-Math.exp(-dt*2.5)))}
   this.anchors.forEach((a,i)=>{
    a.seen=seen[i];const b=this.bodies[i];
    if(this.filmed){
@@ -286,7 +289,6 @@ class Kata{
   const look=i=>({uCol:V3.mix(hex(HEROES[i].col),[1,.76,.045],gold),
    uDeep:V3.mix(hex(HEROES[i].deep),[1,.24,.01],gold),uLight:V3.mix(hex(HEROES[i].light),[1,1,.75],gold)});
   g.enable(g.BLEND);g.depthMask(false);
-  if(this.filmed){st.spirit.home=[0,0,0];ink();st.spirits([[-3.5,-.05,-3.6,1.55],[3.5,-.05,-3.6,1.55]],dancer,[.55,.80,1.])}
   // The meteor comes closer, cracks, then blows up
   g.enable(g.DEPTH_TEST);const size=2.3+p.near*1.7;
   if(p.boom<.10){fire();const jolt=p.beam*.10+(p.fly>.9?.2:0);quad('burst',[METEOR[0]+Math.sin(time*43)*jolt,METEOR[1]+Math.sin(time*51)*jolt+Math.sin(time*.6)*.15,METEOR[2]],[size,size],{uKind:{int:2},uPower:p.hurt,uCol:[1,.7,.4]})}
@@ -365,6 +367,8 @@ class Kata{
  // ---------- rules: taking part is what counts
  /** 1 for being there, 2 for moving, 3 for the right stance. */
  judge(pose){const c=this.camera,t=c.names.indexOf(pose);return c.results.map(r=>!r?0:r.fit[t]>=.62&&r.moved>.05?3:r.moved>.07?2:1)}
+ /** The coach plays the script in 3D beside the filmed players. */
+ teach(show,dt){if(this.filmed){const c=this.stage.coach;c.home=COACH_AT;c.update(show.keys,show.beat,dt,show)}}
  /** Camera of the show: [eye, target] */
  shot(beat,t,far){
   const p=this.p||this.powers(beat),up=p.nova*(1-ease((beat-141)/3));let eye=[Math.sin(t)*.35,1.0,6.1],at=[0,1.20,0];

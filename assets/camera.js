@@ -93,6 +93,9 @@ class Camera{
   this.busy=false;
   if(m.capture){this.saved=m.capture;this.still=this.shot;this.calibrated=true;this.want=false;this.oncalibrated?.();return}
   if(!m.lanes||!this.calibrated)return;
+  // A child never fills a whole lane: this is the room itself, seen from another angle or in another light
+  const room=m.lanes.map(l=>l.length>64*108*.60);room.forEach((bad,i)=>{if(bad){m.lanes[i]=[];m.results[i]=null}});
+  if(!room.includes(true))this.movedAt=0;else{this.movedAt||=performance.now();if(performance.now()-this.movedAt>2500){this.movedAt=0;this.onmoved?.()}}
   this.results=m.results;this.fresh++;this.onsilhouette?.(m.lanes);
   if(this.showMask){const o=this.overlay,img=o.createImageData(192,108);m.lanes.forEach((l,i)=>{const c=Camera.colors[i];for(const n of l)img.data.set([c[0],c[1],c[2],150],n*4)});o.putImageData(img,0,0)}
  }

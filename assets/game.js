@@ -78,6 +78,8 @@ function ready(){
 $('reset').onclick=()=>{camera.forget();ready()};
 $('start').onclick=()=>{if(camera.calibrated)return begin(true);$('start').hidden=true;guide('Sortez du cadre, la pièce doit être vide.');startAt=performance.now()+5000;wantStart=true};
 camera.oncalibrated=()=>{$('big').textContent='';if(state==='setup')ready()};
+camera.onmoved=()=>{if(state!=='hud'||!playing)return;pause();$('holdWhy').hidden=false};
+$('redo').onclick=()=>{audio.pause();camera.forget();setup()};
 camera.onlost=()=>{if(state==='setup')home();else if(state==='hud'){pause();camera.open().catch(()=>{})}};
 
 // ---------- dance
@@ -90,7 +92,7 @@ function begin(withCamera){
  for(const id of ['gauge','score','cards'])$(id).hidden=!withCamera;document.body.classList.toggle('kata',!!song.kata);$('order').textContent='';$('shouts').textContent='';strip.clear();show('hud')
 }
 function play(){playing=true;clock=0;const id=round;listen_().then(ok=>{if(ok&&id===round&&scored&&film){const show=song.kata?$('stage').captureStream(30):camera.stream;stage.locked=!!song.kata;$('rec').hidden=!recorder.start(show)}})}
-function pause(){if(state!=='hud')return;paused=performance.now();audio.pause();recorder.pause(true);show('hold')}
+function pause(){if(state!=='hud')return;paused=performance.now();audio.pause();recorder.pause(true);$('holdWhy').hidden=true;$('redo').hidden=!scored;show('hold')}
 $('pause').onclick=pause;
 $('resume').onclick=()=>{startAt+=performance.now()-paused;paused=0;show('hud');if(playing){listen_();recorder.pause(false)}};
 $('again').onclick=()=>scored?resumeCamera():begin(false);
@@ -136,17 +138,17 @@ function settle(){
 
 // ---------- pictograms: drawn once, then only moved
 const strip={
- items:new Map(),cache:{},lead:4.3,
+ items:new Map(),cache:{},lead:7.5,
  clear(){this.items.forEach(e=>e.remove());this.items.clear();$('move').textContent=''},
  picture(pose,color){const key=pose+color,c=this.cache[key]??=(()=>{const c=document.createElement('canvas');c.width=224;c.height=280;drawPose(c.getContext('2d'),POSES[pose],112,150,122,color);return c})(),e=document.createElement('canvas');e.width=224;e.height=280;e.getContext('2d').drawImage(c,0,0);return e},
  update(beat){
-  const vh=innerHeight/100;let name='',say='';
+  const vh=innerHeight/100,edge=$('strip').clientWidth,step=Math.max(12.4*vh,edge/this.lead);let name='',say='';
   routine.hits.forEach((h,i)=>{
    const d=h.beat-beat;let e=this.items.get(i);
    if(d>this.lead||d<-.7){if(e){e.remove();this.items.delete(i)}return}
    if(!e){e=this.picture(h.pose,LANES[(1+(i>>2))%3]);$('strip').append(e);this.items.set(i,e)}
-   const gone=d<0?clamp(-d/.6):0,x=(8.7+Math.max(0,d)*12.4)*vh,k=d<0?1+gone*.35:1-.14*clamp(d/1.4);
-   e.style.transform=`translate3d(${x.toFixed(1)}px,${(-gone*3*vh).toFixed(1)}px,0) scale(${k.toFixed(3)})`;e.style.opacity=(clamp((this.lead-d)*2)*(1-gone)).toFixed(2);if(!name&&d>-.3)name=h.name;if(h.say&&d<1.2)say=h.say
+   const gone=d<0?clamp(-d/.6):0,x=Math.max(0,d)*step,k=d<0?1+gone*.35:1-.14*clamp(d/1.4);
+   e.style.transform=`translate3d(${x.toFixed(1)}px,${(-gone*3*vh).toFixed(1)}px,0) scale(${k.toFixed(3)})`;e.style.opacity=(clamp((edge-x)/(9*vh))*(1-gone)).toFixed(2);if(!name&&d>-.3)name=h.name;if(h.say&&d<1.2)say=h.say
   });
   if($('move').textContent!==name)$('move').textContent=name;if($('order').textContent!==say){const o=$('order');o.textContent=say;o.style.animation='none';o.offsetWidth;o.style.animation=''}
  }
@@ -193,7 +195,7 @@ function frame(now){
  }
  direct(beat,dt);
  const view=state==='end'&&!song.kata?frame.end:routine,scene={beat:state==='end'&&song.kata?148+idle%8:beat,bpm,keys:view.keys,homes:places,playing:state==='hud'&&playing,groove:song.kata?.35:1,layer:song.kata?kata:null};
- frame.last=scene;if(kata.filmed)stage.spirit.update(scene.keys,scene.beat,dt,scene);stage.step(dt,scene);if(song.kata)kata.step(dt,scene.beat);stage.render(now,scene)
+ frame.last=scene;if(song.kata)kata.teach(scene,dt);stage.step(dt,scene);if(song.kata)kata.step(dt,scene.beat);stage.render(now,scene)
 }
 frame.end=choreograph('clap wave hips disco disco- star sun wave- hips- star'.split(' '),4000);
 kata.onshout=t=>{if(state==='hud'){$('shouts').textContent='';pop($('shouts'),'shout',t)}};

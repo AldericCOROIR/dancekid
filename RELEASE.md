@@ -1,7 +1,9 @@
-## DanceKid 3.2 · Kata
+## DanceKid 3.3
 
-Les trois joueurs portent le kimono orange avec col et ceinture bleus. Les cheveux noirs se dressent et deviennent dorés au premier éveil (16 s). Les éclairs bleus arrivent au deuxième (32 s) et se renforcent au troisième (44 s). Le filtre est inclus dans la vidéo du spectacle. Le mode danse reste inchangé.
+- **Un coach dans le kata** : un personnage 3D se tient à gauche des enfants et fait chaque geste en même temps, à reproduire en miroir.
+- **Poses plus visibles** : elles défilent sur toute la moitié droite et arrivent au milieu de l'écran, en danse comme en kata.
+- **Téléphone déplacé** : si la caméra ou la lumière a changé, la partie se met en pause et propose de recalibrer. Une pièce vide ne rapporte plus de points.
 
-Le placement repose sur le détourage de la caméra. Gardez les trois silhouettes séparées et le téléphone fixe. Le jeu contient des effets lumineux et des éclairs.
+La tenue et les cheveux de la version 3.2 sont inchangés.
 
-**Installation** — Chaque compilation crée une nouvelle clé de test. Si Android refuse la mise à jour, sauvegardez vos clips puis désinstallez l'ancienne version avant d'installer DanceKid-3.2.apk.
+**Installation** : désinstallez d'abord l'ancienne version, car la signature de l'APK change à chaque construction.
