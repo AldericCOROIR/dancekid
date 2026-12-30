@@ -16,13 +16,19 @@ with TemporaryDirectory() as tmp, ZipFile(sys.argv[1]) as apk, sync_playwright()
     errors=[]
     page.on('pageerror',lambda error: errors.append(str(error)))
     page.set_default_timeout(16000)
+    def wait_until(expression):
+        for _ in range(150):
+            if page.evaluate(expression):
+                return
+            page.wait_for_timeout(100)
+        raise AssertionError((expression,errors,page.locator('body').inner_text()))
     page.goto((Path(tmp)/'assets/index.html').as_uri())
-    page.wait_for_function("document.querySelector('canvas').getContext('2d').getImageData(25,25,1,1).data[3]===255")
+    wait_until("document.querySelector('canvas').getContext('2d').getImageData(25,25,1,1).data[3]===255")
     page.click('#next')
-    page.wait_for_function("document.querySelector('video').readyState>=2")
+    wait_until("document.querySelector('video').readyState>=2")
     page.click('#start')
     page.get_by_role('button',name='Danser !').click()
-    page.wait_for_function("document.querySelector('audio').currentTime>0.3")
+    wait_until("document.querySelector('audio').currentTime>0.3")
     page.click('#pause')
     page.click('#resume')
     page.evaluate("document.querySelector('audio').currentTime=document.querySelector('audio').duration-0.4")
@@ -30,7 +36,7 @@ with TemporaryDirectory() as tmp, ZipFile(sys.argv[1]) as apk, sync_playwright()
     page.click('#end .back')
     page.click('#next')
     page.click('#free')
-    page.wait_for_function("document.querySelector('audio').currentTime>0.3")
+    wait_until("document.querySelector('audio').currentTime>0.3")
     assert not errors,errors
     print('Packaged assets passed Chrome smoke test with simulated camera')
     browser.close()
