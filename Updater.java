@@ -70,7 +70,8 @@ public final class Updater {
                 fetch(new URL(LATEST), out, false);
                 JSONObject found = new JSONObject(out.toString("UTF-8"));
                 latest = found.getInt("versionCode") > info().versionCode ? found : null;
-                emit(latest == null ? "current" : "available", -1);
+                // Android only installs over the current copy when both carry the same key. Otherwise the browser fetches the APK.
+                emit(latest == null ? "current" : found.optString("cert").equals(certificate()) ? "available" : "download", -1);
             } catch (Exception e) { emit("offline", -1); } finally { release(); }
         }});
     }
@@ -107,12 +108,25 @@ public final class Updater {
     }
     @JavascriptInterface public void openPage() {
         main.post(new Runnable() { @Override public void run() {
-            try { activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(PAGE))); } catch (RuntimeException ignored) { }
+            String target = PAGE;
+            try { if (latest != null) target = new URL(new URL(LATEST), latest.getString("apk")).toString(); } catch (Exception ignored) { }
+            try { activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(target))); } catch (RuntimeException ignored) { }
         }});
     }
 
     private synchronized void release() { busy = false; }
     private boolean canInstall() { return Build.VERSION.SDK_INT < 26 || activity.getPackageManager().canRequestPackageInstalls(); }
+    /** SHA-256 of the key that signed this copy. */
+    @SuppressWarnings("deprecation")
+    private String certificate() {
+        try {
+            String name = activity.getPackageName();
+            android.content.pm.Signature[] keys = Build.VERSION.SDK_INT >= 28
+                ? activity.getPackageManager().getPackageInfo(name, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES).signingInfo.getApkContentsSigners()
+                : activity.getPackageManager().getPackageInfo(name, android.content.pm.PackageManager.GET_SIGNATURES).signatures;
+            return hex(MessageDigest.getInstance("SHA-256").digest(keys[0].toByteArray()));
+        } catch (Exception e) { return "?"; }
+    }
     private PackageInfo info() {
         try { return activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0); } catch (Exception e) { return null; }
     }
@@ -186,9 +200,12 @@ public final class Updater {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         byte[] buffer = new byte[65536];
         try (InputStream in = new FileInputStream(file)) { for (int read; (read = in.read(buffer)) >= 0;) digest.update(buffer, 0, read); }
-        StringBuilder hex = new StringBuilder();
-        for (byte b : digest.digest()) hex.append(String.format(Locale.ROOT, "%02x", b));
-        return hex.toString();
+        return hex(digest.digest());
+    }
+    private static String hex(byte[] bytes) {
+        StringBuilder text = new StringBuilder();
+        for (byte b : bytes) text.append(String.format(Locale.ROOT, "%02x", b));
+        return text.toString();
     }
 
     private void emit(String state, int progress) {

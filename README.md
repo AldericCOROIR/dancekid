@@ -52,7 +52,7 @@ Avec JDK 17, Android SDK 35 et build-tools 35.0.0 : `bash sdk-build.sh`, puis `p
 
 Pour publier : changer la version dans `AndroidManifest.xml`, rédiger `RELEASE.md`, pousser une branche `release/X.Y`. GitHub Actions construit, teste et publie l’APK. La Release contient aussi `latest.json`, lu par le bouton de mise à jour du menu.
 
-Le secret GitHub `SIGNING_KEY` contient la clé de signature (fichier PKCS12 en base64). Android refuse une mise à jour signée par une autre clé : gardez-en une copie, ne la publiez jamais. L’empreinte publique attendue est dans `signing-cert.sha256`. Sans ce secret, la construction utilise une clé de test et la publication s’arrête.
+Par défaut, chaque construction crée sa propre clé de signature : le bouton télécharge alors la nouvelle version, à installer après avoir désinstallé l’ancienne. Avec un secret GitHub facultatif `SIGNING_KEY` (fichier PKCS12 en base64, empreinte publique dans `signing-cert.sha256`), toutes les versions portent la même clé et le bouton les installe par-dessus.
 
 ## Crédits
 

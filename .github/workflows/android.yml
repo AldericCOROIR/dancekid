@@ -14,7 +14,6 @@ jobs:
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
         run: |
-          if [[ "$GITHUB_REF" == refs/heads/release/* && -z "$SIGNING_KEY" ]]; then echo "::error::Secret SIGNING_KEY manquant : les mises à jour seraient refusées par Android."; exit 1; fi
           yes | sdkmanager "platforms;android-35" "build-tools;35.0.0" > /dev/null || test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
           bash sdk-build.sh
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/DanceKid.apk
@@ -27,6 +26,7 @@ jobs:
           name: DanceKid
           path: |
             build/DanceKid.apk
+            build/signature.txt
             build/game*.png
   # A release/* branch publishes the APK that has just been tested, under the version of AndroidManifest.xml. Notes come from RELEASE.md.
   release:
@@ -49,7 +49,9 @@ jobs:
           cp build/DanceKid.apk "DanceKid-$version.apk"
           code=$(sed -n 's/.*versionCode="\([0-9]*\)".*/\1/p' AndroidManifest.xml)
           sha=$(sha256sum "DanceKid-$version.apk" | cut -d' ' -f1)
+          cert=$(sed -n 's/.*certificate SHA-256 digest: *//p' build/signature.txt | head -1)
+          test ${#cert} = 64
           # Read by the update button of the app (Updater.java)
-          printf '{"versionCode":%s,"versionName":"%s","apk":"../../download/v%s/DanceKid-%s.apk","sha256":"%s"}\n' "$code" "$version" "$version" "$version" "$sha" | tee latest.json
+          printf '{"versionCode":%s,"versionName":"%s","apk":"../../download/v%s/DanceKid-%s.apk","sha256":"%s","cert":"%s"}\n' "$code" "$version" "$version" "$version" "$sha" "$cert" | tee latest.json
           { cat RELEASE.md; echo; echo "SHA-256 : $sha"; } > notes.md
           gh release create "v$version" "DanceKid-$version.apk" latest.json --latest --target "$GITHUB_SHA" --title "DanceKid $version" --notes-file notes.md
