@@ -1,0 +1,27 @@
+name: Publish DanceKid 2.1
+on:
+  push:
+    branches: [release/dancekid-2.1]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify APK, publish and check public download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk=DanceKid-2.1.apk
+          sha=c12f7ce69f566a50a8211bb521d63ce6df94ab91592b308e893fbe2aced53fc0
+          echo "$sha  $apk" | sha256sum -c -
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
+          gh release create v2.1 "$apk" --target b9f2b221cbaa253ccaf5baeb6accb2098382cdf9 --title 'DanceKid 2.1' --notes "Jeu de danse coopératif pour trois joueurs sur Android. Cette mise à jour corrige l’écran vide au démarrage, le calibrage et la fin de partie. Téléchargez DanceKid-2.1.apk ci-dessous. SHA-256 : $sha"
+          url=$(gh release view v2.1 --json assets --jq '.assets[] | select(.name=="DanceKid-2.1.apk") | .url')
+          echo "$url"
+          curl -fsSL --retry 4 --retry-all-errors "$url" -o "$RUNNER_TEMP/check.apk"
+          echo "$sha  $RUNNER_TEMP/check.apk" | sha256sum -c -
