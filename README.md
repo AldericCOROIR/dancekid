@@ -1,36 +1,46 @@
 # DanceKid 🪩
 
-Jeu Android expérimental en français pour trois personnes devant une seule caméra. Le téléphone fait tourner le jeu en paysage. Utilisez le partage d’écran du téléphone pour afficher la partie sur la TV.
+Jeu de danse Android en français pour un à trois enfants devant une seule caméra. Le téléphone fait tourner le jeu en paysage, le partage d’écran l’affiche sur la TV.
 
-![Rendu du jeu](DanceKid-v2.png)
+![Les trois décors](DanceKid-v3.jpg)
 
 ## Jouer
 
-1. Autorisez la caméra et choisissez un morceau. Touchez sa pochette pour l’écouter. « Ma musique » ouvre un fichier audio local autorisé. Indiquez son tempo ou tapez plusieurs pulsations. Les chorégraphies locales commencent au début du fichier, sans analyse automatique des introductions.
-2. Posez le téléphone près du téléviseur et choisissez la caméra dirigée vers la pièce. Évitez les contre-jours, les ombres mobiles et les fonds animés. Sortez tous les trois du champ pendant les cinq secondes de calibrage. Ne bougez plus le téléphone.
-3. Revenez dans les zones turquoise, rose et jaune. Vérifiez le détourage de chacun, pieds et mains compris. Laissez de la place entre vous. Si la lumière change, recommencez le calibrage.
-4. Appuyez sur « Danser ! ». Reproduisez le mouvement à l’écran en miroir. Les silhouettes arrivent par la droite. Le cercle doré indique la pose en cours. Les trois mascottes enchaînent 13 poses sur trois chorégraphies, une par piste. Le retard TV, réglable par pas de 50 ms, décale la fenêtre du score. Le mode libre fonctionne sans caméra et sans points.
+1. Choisissez un morceau. « Ma musique » ouvre un fichier audio du téléphone : indiquez son tempo ou tapez le rythme.
+2. Posez le téléphone près de la TV, caméra vers la pièce, puis « Danser ! ». La première fois, sortez tous du cadre pendant les cinq secondes de calibrage.
+3. Un enfant par couleur : turquoise à gauche, rose au centre, jaune à droite. Reproduisez en miroir les gestes des danseurs. Le pictogramme qui arrive sur la barre blanche est la pose à atteindre.
 
-## Fonctionnement et limites
+Le calibrage reste valable pour les chansons suivantes. « Recalibrer » le refait, par exemple si le téléphone ou un meuble a bougé. « Retard TV » décale la fenêtre du score par pas de 50 ms si l’image arrive en retard sur la TV. « Sans caméra » lance la danse sans points.
 
-Le moteur compare les pixels au fond vide sur une image de 192 × 108. Il isole la plus grande forme connexe dans chaque tiers, recadre sa silhouette, puis la compare aux treize gabarits par coefficient de Dice. Pendant deux temps, la meilleure correspondance de chaque zone contribue au score commun à hauteur de 0, 40, 70 ou 100 points. Le jeu ne conserve aucun total individuel. Les réussites consécutives ajoutent jusqu’à 50 points de bonus. Un seul geste reconnu suffit à déclencher des confettis. Les étoiles récompensent la progression de l’équipe, avec un objectif proportionnel à la durée du morceau. Une pose tenue peut rapporter des points quand elle correspond à la consigne. Les joueurs doivent rester dans leur zone. Le suivi ne distingue pas les articulations et peut confondre deux poses, des vêtements, un meuble déplacé ou une ombre. Seuls des essais synthétiques ont été réalisés. La caméra, le sélecteur de fichiers, la latence et l’installation restent à tester sur appareil.
+## Points
 
-Le traitement est local. Aucune permission Internet ou micro. Les images ne sont pas sauvegardées. L’aperçu apparaît sur l’écran partagé pendant le cadrage.
+Toutes les 66 ms environ, la caméra est comparée au fond vide sur une image de 192 × 108. La silhouette la plus grande de chaque tiers est comparée aux poses de la chorégraphie. La pose attendue doit être l’une des mieux reconnues, ressembler plus à la silhouette qu’une personne debout sans bouger, et l’enfant doit avoir bougé. OK vaut 40 points, SUPER 70, PARFAIT 100, plus un bonus de série. Le score est commun, l’objectif des étoiles dépend du nombre de joueurs.
 
-## Musique
+Limites : le jeu voit une silhouette, pas les articulations. Une ombre, un meuble déplacé ou un enfant qui sort de sa zone peuvent fausser une pose. Les seuils ont été réglés sur des silhouettes simulées, pas encore sur de vrais enfants.
 
-Trois instrumentaux originaux générés pour ce prototype avec Sound, sans extrait commercial intentionnel. Soleil funk (112 BPM), Minuit club (120 BPM) et Turbo étoile (128 BPM). Les fichiers personnels sélectionnés restent sur le téléphone.
+## Vie privée
 
-## Construire
+Aucune permission Internet ni micro. Les images sont traitées sur le téléphone. Avec « Filmer : oui », la vidéo de la danse reste en mémoire jusqu’à la fin de la partie. Elle n’est écrite dans Films/DanceKid que si vous touchez « Garder la vidéo ».
 
-Avec le JDK 17, Android SDK 35, build-tools 35.0.0, zip et ANDROID_HOME configuré, exécuter `bash sdk-build.sh`. Le script compile Main.java, utilise AndroidManifest.xml et produit build/DanceKid.apk avec une clé de test locale. Android 7 ou ultérieur et WebView récent recommandés.
+## Code
 
-Pour empaqueter sans SDK, installer Python 3 et cryptography, puis lancer `python3 build.py`. Ce constructeur génère directement le manifeste binaire et le DEX d’une enveloppe WebView minimale indépendante de Main.java, puis signe DanceKid.apk en v2. Les deux variantes utilisent les mêmes fichiers assets. Ne jamais publier les clés privées. Les signatures des builds indépendants diffèrent, désinstaller la version précédente si nécessaire.
+| Fichier | Rôle |
+| --- | --- |
+| `assets/game.js` | chansons, écrans, horloge, score d’équipe, mise en scène |
+| `assets/dancers.js` | squelette, cinématique inverse, mouvements et chorégraphies, pictogrammes |
+| `assets/stage.js` | rendu WebGL2, tenues, décors, effets |
+| `assets/camera.js` | caméra, calibrage, silhouettes, notation, enregistrement |
+| `tools/characters.py` | modèles 3D des danseurs, produit `assets/dancers-data.js` (Python et numpy) |
+| `Main.java` | enveloppe Android : autorisations, choix de fichier, galerie, partage |
 
-Pour tester le moteur sous Node avec @napi-rs/canvas installé, lancer `node check.cjs`. Le test vérifie les poses simulées, la séparation des zones, la pause et la fin de partie. Il vérifie aussi le score collectif et génère DanceKid-v2.png. La capture utilise des réussites simulées.
+Un nouveau mouvement s’ajoute dans `MOVES`, une chorégraphie dans `ROUTINES` : les danseurs, les pictogrammes et la notation en découlent. Le rendu baisse sa résolution tout seul si le téléphone ne tient pas la cadence.
 
-## 2.1 — démarrage du jeu
+## Construire et publier
 
-La page planifie sa première image dès le chargement. L’aperçu caméra, le calibrage et la scène utilisent ensuite la même boucle. La fin de la musique déclenche les résultats.
+Avec JDK 17, Android SDK 35 et build-tools 35.0.0 : `bash sdk-build.sh`, puis `python3 browser_test.py build/DanceKid.apk` pour jouer une partie complète dans Chrome avec une caméra simulée. Android 7 et WebView avec WebGL 2 requis.
 
-Avec @napi-rs/canvas installé, lancer `node startup.cjs` pour tester le démarrage sans appel manuel au rendu. Pour tester les fichiers embarqués, lancer `python3 browser_test.py DanceKid.apk` avec Chrome et Playwright installés. Ces essais utilisent une caméra simulée et ne mesurent pas la précision du détourage en conditions réelles.
+Pour publier : changer la version dans `AndroidManifest.xml`, rédiger `RELEASE.md`, pousser un tag `vX.Y`. GitHub Actions construit, teste et publie l’APK. Chaque construction crée sa propre clé de signature : désinstallez l’ancienne version avant d’installer la nouvelle.
+
+## Crédits
+
+Musiques instrumentales originales : Soleil funk (112 BPM), Minuit club (120 BPM), Turbo étoile (128 BPM). Police Montserrat, licence SIL OFL.

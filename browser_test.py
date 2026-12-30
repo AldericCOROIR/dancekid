@@ -1,42 +1,63 @@
-"""Run the packaged game in Chrome with a synthetic camera and normal UI clicks."""
+"""Plays the packaged game in Chrome with a synthetic camera, through normal clicks.
+Usage: python3 browser_test.py DanceKid.apk [screenshot.png]"""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
-from playwright.sync_api import sync_playwright
 import sys
+from playwright.sync_api import sync_playwright
 
 with TemporaryDirectory() as tmp, ZipFile(sys.argv[1]) as apk, sync_playwright() as pw:
     for name in apk.namelist():
         if name.startswith('assets/'):
-            apk.extract(name,tmp)
-    browser = pw.chromium.launch(channel='chrome',args=[
-        '--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',
-        '--autoplay-policy=no-user-gesture-required'])
-    page=browser.new_page(viewport={'width':880,'height':394})
-    errors=[]
-    page.on('pageerror',lambda error: errors.append(str(error)))
-    page.set_default_timeout(16000)
-    def wait_until(expression):
-        for _ in range(150):
+            apk.extract(name, tmp)
+    browser = pw.chromium.launch(channel='chrome', args=[
+        '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required',
+        '--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+    page = browser.new_page(viewport={'width': 880, 'height': 396})
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.set_default_timeout(60000)
+
+    def wait(expression):
+        for _ in range(600):
             if page.evaluate(expression):
                 return
             page.wait_for_timeout(100)
-        raise AssertionError((expression,errors,page.locator('body').inner_text()))
-    page.goto((Path(tmp)/'assets/index.html').as_uri())
-    wait_until("document.querySelector('canvas').getContext('2d').getImageData(25,25,1,1).data[3]===255")
+        raise AssertionError((expression, errors, page.locator('body').inner_text()))
+
+    def finish_song():
+        wait('playing&&audio.currentTime>2')
+        page.evaluate('audio.currentTime=audio.duration-1')
+        page.wait_for_selector('#end')
+
+    page.goto((Path(tmp) / 'assets/index.html').as_uri())
+    wait('stage.scenery[0]&&audio.src.startsWith("blob:")')
+    # First song: calibration, dance, pause, clip
     page.click('#next')
-    wait_until("document.querySelector('video').readyState>=2")
     page.click('#start')
-    page.get_by_role('button',name='Danser !').click()
-    wait_until("document.querySelector('audio').currentTime>0.3")
+    wait('camera.calibrated')
+    page.click('#start')
+    wait('playing&&recorder.rec&&camera.fresh>3&&audio.currentTime>4')
+    assert page.evaluate("getComputedStyle($('live')).visibility") == 'visible'
+    if len(sys.argv) > 2:
+        page.screenshot(path=sys.argv[2])
     page.click('#pause')
     page.click('#resume')
-    page.evaluate("document.querySelector('audio').currentTime=document.querySelector('audio').duration-0.4")
-    page.wait_for_selector('#end')
+    finish_song()
+    wait('recorder.clip&&recorder.clip.size>10000')
+    # Second song: no new calibration
     page.click('#end .back')
+    page.click('#songs button:nth-child(3)')
     page.click('#next')
+    wait("state==='hud'&&scored")
+    finish_song()
+    page.click('#end .back')
+    # Asking for a calibration brings it back, and the game also runs without a camera
+    page.click('#recalibrate')
+    wait("state==='setup'&&!camera.calibrated")
+    page.click('#setup .back')
     page.click('#free')
-    wait_until("document.querySelector('audio').currentTime>0.3")
-    assert not errors,errors
-    print('Packaged assets passed Chrome smoke test with simulated camera')
+    wait('playing&&!scored&&audio.currentTime>1')
+    assert not errors, errors
+    print('PASS menu, calibration, dance, live view, clip, second song without calibration, recalibration, free mode')
     browser.close()

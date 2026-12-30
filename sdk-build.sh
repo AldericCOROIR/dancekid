@@ -4,7 +4,7 @@ sdk="${ANDROID_HOME:?Définir ANDROID_HOME}"
 tools="$sdk/build-tools/35.0.0"
 jar="$sdk/platforms/android-35/android.jar"
 mkdir -p build/classes build/dex
-javac -source 8 -target 8 -bootclasspath "$jar" -d build/classes Main.java
+javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$jar" -d build/classes Main.java
 "$tools/d8" --min-api 24 --lib "$jar" --output build/dex build/classes/fr/dancekid/*.class
 "$tools/aapt2" link -I "$jar" --manifest AndroidManifest.xml -A assets -o build/base.apk
 (cd build/dex && zip -q ../base.apk classes.dex)
