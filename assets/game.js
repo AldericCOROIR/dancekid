@@ -36,7 +36,7 @@ tracks.forEach(([name,b,file,a,z,style],i)=>{
  btn.innerHTML='<i></i><em>0'+(i+1)+'</em><b>'+name+'</b><small>'+style+' · '+b+' BPM</small>';
  btn.onclick=()=>{if(track===i&&!audio.paused)audio.pause();else{select(i);listen()}};$('list').append(btn)
 });
-function listen(){audio.play().catch(e=>{if(e.name!=='AbortError'){$('info').hidden=false;$('info').textContent='Lecture impossible. Essaie un fichier MP3.'}})}
+function listen(){audio.play().catch(e=>{if(e.name!=='AbortError'){home();$('info').hidden=false;$('info').textContent='Lecture impossible. Essaie un fichier MP3.'}})}
 select(0);
 $('music').onchange=e=>{const f=e.target.files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);$('chosen').textContent=f.name;select(3);listen();taps=[]};
 $('tap').onclick=()=>{let t=performance.now();if(t-taps.at(-1)>1400)taps=[];taps.push(t);if(taps.length>9)taps.shift();if(taps.length>1)$('tempo').value=Math.round(60000*(taps.length-1)/(t-taps[0]))};
@@ -397,3 +397,8 @@ function draw(now){
  }
  requestAnimationFrame(draw)
 }
+
+// Start the loop on page load. Menu, camera and game use the same clock.
+audio.onended=finish;
+audio.onerror=()=>{home();$('info').hidden=false;$('info').textContent='Musique illisible. Choisis un autre titre ou un fichier MP3.'};
+requestAnimationFrame(draw);

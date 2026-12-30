@@ -28,3 +28,9 @@ Avec le JDK 17, Android SDK 35, build-tools 35.0.0, zip et ANDROID_HOME configur
 Pour empaqueter sans SDK, installer Python 3 et cryptography, puis lancer `python3 build.py`. Ce constructeur génère directement le manifeste binaire et le DEX d’une enveloppe WebView minimale indépendante de Main.java, puis signe DanceKid.apk en v2. Les deux variantes utilisent les mêmes fichiers assets. Ne jamais publier les clés privées. Les signatures des builds indépendants diffèrent, désinstaller la version précédente si nécessaire.
 
 Pour tester le moteur sous Node avec @napi-rs/canvas installé, lancer `node check.cjs`. Le test vérifie les poses simulées, la séparation des zones, la pause et la fin de partie. Il vérifie aussi le score collectif et génère DanceKid-v2.png. La capture utilise des réussites simulées.
+
+## 2.1 — démarrage du jeu
+
+La page planifie sa première image dès le chargement. L’aperçu caméra, le calibrage et la scène utilisent ensuite la même boucle. La fin de la musique déclenche les résultats.
+
+Avec @napi-rs/canvas installé, lancer `node startup.cjs` pour tester le démarrage sans appel manuel au rendu. Pour tester les fichiers embarqués, lancer `python3 browser_test.py DanceKid.apk` avec Chrome et Playwright installés. Ces essais utilisent une caméra simulée et ne mesurent pas la précision du détourage en conditions réelles.

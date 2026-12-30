@@ -20,3 +20,10 @@ jobs:
           python3 build.py
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose DanceKid.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging DanceKid.apk
+      - name: Test game startup from APK with a simulated camera
+        run: |
+          npm install --no-save @napi-rs/canvas
+          unzip -p DanceKid.apk assets/game.js > build/packaged.js
+          node startup.cjs build/packaged.js
+          python3 -m pip install playwright
+          python3 browser_test.py DanceKid.apk
