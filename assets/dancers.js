@@ -142,7 +142,7 @@ const KATA={
    ...[0,2,4,6,8,10,11.1].map(t=>[t,{b:[-.08,-.27-.04*(t/11),0],h:[4,-22,-3],c:[6,-24,4],d:[0,31,0],
     l:[-.33,-.18,.19],r:[.06,-.34,.14],fl:[.36,.14,0,26],fr:[.36,-.14,0,34],cup:1}])]},
  vague:{name:'Kaméhaméha !',say:'Pousse les deux mains devant toi !',hits:[0,4,8],keys:[
-   ...[0,1.3,4,8,10.7].map(t=>[t,{b:[.08,-.18+(t===0?.04:0),.04],h:[4,28,2],c:[6,19,-3],d:[-8,20,0],
+   ...[0,1.3,4,8,10.7].map(t=>[t,{b:[.08,-.18+(t===0?.04:0),.04],h:[4,41,2],c:[6,20,-3],d:[-8,20,0],
     l:[-.10,.03,.42],r:[-.10,.03,.42],fl:[.36,.14,0,26],fr:[.36,-.14,0,34],cup:1,thrust:1}])]},
  ciel:{name:'Nova',say:'Levez les bras ! Donnez votre énergie !',hits:[0],keys:[[0,{b:[0,-.08,0],c:[-8,0,0],d:[-22,0,0],l:[.20,.41,.04],r:[.20,.41,.04],fl:[.28,0,0,24],fr:[.28,0,0,24]}],[2,{b:[0,-.13,0],c:[-10,0,0],d:[-26,0,0],l:[.24,.38,.05],r:[.24,.38,.05],fl:[.28,0,0,24],fr:[.28,0,0,24]}]]},
  lancer:{name:'Nova des héros',say:'Lancez la Nova !',hits:[0],keys:[[-.7,{b:[0,-.04,-.05],h:[-6,0,0],c:[-16,0,0],l:[.12,.44,-.05],r:[.12,.44,-.05],...wide}],[0,{b:[0,-.26,.05],h:[10,0,0],c:[18,0,0],d:[-14,0,0],l:[.12,-.05,.42],r:[.12,-.05,.42],fl:[.34,.10,0,35],fr:[.32,-.12,0,20]}],[2.6,{b:[0,-.20,.05],h:[8,0,0],c:[12,0,0],d:[-14,0,0],l:[.14,.04,.42],r:[.14,.04,.42],fl:[.34,.10,0,35],fr:[.32,-.12,0,20]}]]},
@@ -253,7 +253,7 @@ class Dancer{
    w[B[arm]]=V3.add(w[B[clav]],Q.rot(q[B[clav]],V3.sub(restOf(arm),restOf(clav))));
    // The two wrists share a moving target, independent of shoulder rotation.
    const S=w[B[arm]],cup=clamp(p[CUP]),thrust=clamp(p[THRUST]);
-   const load=[-.228+.016*s,-.218+.099*s,.178],fire=[.312+.04*s,.042+.065*s,.344];
+   const load=[-.228+.016*s,-.218+.099*s,.178],fire=[.394+.04*s,.042+.048*s,.273];
    const aimAt=V3.add(w[B.chest],V3.mix(load,fire,thrust));
    const to=V3.mix(Q.rot(facing,h),V3.sub(aimAt,S),cup),len=clamp(V3.len(to),.10,UPPER+FORE-.004),axis=V3.norm(to);
    // Elbow direction: out and down, further back when the hand comes close to the body

@@ -324,8 +324,8 @@ class Kata{
    if(p.orb>.01){fire();const o=this.core(a),r=(.07+.17*p.orb)*(1+.06*Math.sin(time*31));quad('burst',o,[r*1.55,r*1.55],{uKind:{int:0},uPower:1,...look(i)})}
   }
   if(this.filmed&&p.orb>.01){
-   const o=this.coachOrb(),r=(.105+.094*p.orb)*(1+.045*Math.sin(time*18));
-   fire();quad('burst',o,[r,r],{uKind:{int:0},uPower:1,uCol:[.05,.68,1],uDeep:[.05,.21,1],uLight:[.84,1,1]})
+   const o=this.coachOrb(),r=(.083+.076*p.orb)*(1+.045*Math.sin(time*18));
+   fire();quad('burst',o,[r,r],{uKind:{int:0},uPower:1,uCol:[.02,.52,1],uDeep:[.05,.21,1],uLight:[.52,.98,1]})
   }
   g.enable(g.DEPTH_TEST);
   if(p.beam>.01)this.beams(VP,who,p,time);

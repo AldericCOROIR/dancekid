@@ -150,6 +150,10 @@ const strip={
    const gone=d<0?clamp(-d/.6):0,x=Math.max(0,d)*step,k=d<0?1+gone*.35:1-.14*clamp(d/1.4);
    e.style.transform=`translate3d(${x.toFixed(1)}px,${(-gone*3*vh).toFixed(1)}px,0) scale(${k.toFixed(3)})`;e.style.opacity=(clamp((edge-x)/(9*vh))*(1-gone)).toFixed(2);if(!name&&d>-.3)name=h.name;if(h.say&&d<1.2)say=h.say
   });
+  // Keep the cue visible throughout the six-second charge.
+  if(song.kata && beat>=91 && beat<115){
+   say=beat<97?'Mains à la hanche !':beat<103?'Charge la boule !':beat<108?'Pousse devant toi !':'Garde les bras tendus !'
+  }
   if($('move').textContent!==name)$('move').textContent=name;if($('order').textContent!==say){const o=$('order');o.textContent=say;o.style.animation='none';o.offsetWidth;o.style.animation=''}
  }
 };

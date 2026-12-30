@@ -196,9 +196,9 @@ void main(){
   c=mix(c,mix(vec3(.45,.04,.22),vec3(1.),step(up-.008,q.y)),mouth);}
  if(uGold>=0.){
   if(vM==1){
-   float band=step(.24,sin(atan(r.x,r.z+.07)*15.+r.y*30.));
-   c=mix(c,mix(vec3(1.,.53,.014),vec3(1.,.93,.16),band),uGold);
-   glow=.32*uGold;
+   float band=smoothstep(-.55,.65,dot(N,normalize(vec3(-.6,.6,.35))));
+   c=mix(c,mix(vec3(1.,.58,.014),vec3(1.,.96,.21),band),uGold);
+   glow=.22*uGold;
   }
   if(vM==0&&r.z>.076&&r.y>1.515&&r.y<1.589){
    vec2 e=vec2(abs(r.x)-.046,r.y-1.55);
