@@ -25,7 +25,7 @@ def manifest():
   name=ints(-1,idx(n))
   return node(0x102,name+shorts(20,20,len(attrs),0,0,0)+data)+b''.join(kids)+node(0x103,name)
  body=tag('manifest',tag('uses-sdk',minSdkVersion=24,targetSdkVersion=35),tag('uses-permission',name='android.permission.CAMERA'),
-  tag('application',tag('activity',tag('intent-filter',tag('action',name='android.intent.action.MAIN'),tag('category',name='android.intent.category.LAUNCHER')),name='fr.dancekid.Main',screenOrientation=6,exported=True),label='DanceKid',allowBackup=False,theme=0x01030007),package='fr.dancekid',versionCode=1,versionName='1.0')
+  tag('application',tag('activity',tag('intent-filter',tag('action',name='android.intent.action.MAIN'),tag('category',name='android.intent.category.LAUNCHER')),name='fr.dancekid.Main',screenOrientation=6,exported=True),label='DanceKid',allowBackup=False,theme=0x01030007),package='fr.dancekid',versionCode=2,versionName='2.0')
  offsets=[];data=b''
  for s in pool:
   offsets.append(len(data));data+=shorts(len(s))+s.encode('utf-16le')+shorts(0)
