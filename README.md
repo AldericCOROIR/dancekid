@@ -49,7 +49,7 @@ Un nouveau mouvement s’ajoute dans `MOVES` ou `KATA`, une chorégraphie dans `
 
 Avec JDK 17, Android SDK 35 et build-tools 35.0.0 : `bash sdk-build.sh`, puis `python3 browser_test.py build/DanceKid.apk` pour jouer une partie complète dans Chrome avec une caméra simulée. Android 7 et WebView avec WebGL 2 requis.
 
-Pour publier : changer la version dans `AndroidManifest.xml`, rédiger `RELEASE.md`, pousser un tag `vX.Y`. GitHub Actions construit, teste et publie l’APK. Chaque construction crée sa propre clé de signature : désinstallez l’ancienne version avant d’installer la nouvelle.
+Pour publier : changer la version dans `AndroidManifest.xml`, rédiger `RELEASE.md`, pousser une branche `release/X.Y`. GitHub Actions construit, teste et publie l’APK. Chaque construction crée sa propre clé de signature : désinstallez l’ancienne version avant d’installer la nouvelle.
 
 ## Crédits
 
