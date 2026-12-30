@@ -160,7 +160,7 @@ void main(){vec3 r=aPos.xyz*(32767./16000.);vec4 p=vec4(r,1.);vec3 n=aNor.xyz;ve
  if(uMode==5)P=P*uPlace.w+uPlace.xyz;
  gl_Position=uVP*vec4(P,1.);
  if(uMode==1){vec4 c=uVP*vec4(P+N*.02,1.);vec2 d=(c.xy/c.w-gl_Position.xy/gl_Position.w)*uRes;gl_Position.xy+=d/max(length(d),.001)*uLine/uRes*2.*gl_Position.w;}
-}`,`uniform int uMode;uniform vec3 uEye,uSun,uLight,uShade,uRim,uLineCol;uniform vec4 uMat[48];uniform float uBeat,uFlash,uTime;
+}`,`uniform int uMode;uniform vec3 uEye,uSun,uLight,uShade,uRim,uLineCol;uniform vec4 uMat[48];uniform float uGi;uniform float uBeat,uFlash,uTime;
 in vec3 vN,vW,vR;in float vAO;flat in int vM;out vec4 o;
 float star(vec2 p,float r){float a=atan(p.x,p.y),k=6.28318/5.;a=mod(a+k*.5,k)-k*.5;vec2 q=length(p)*vec2(cos(a),abs(sin(a)));return dot(q,normalize(vec2(.62,.78)))-r*.62;}
 void main(){
@@ -184,6 +184,12 @@ void main(){
   float mouth=smoothstep(0.,.0025,up-q.y)*smoothstep(0.,.0025,q.y-lo)*step(abs(q.x),w);
   float cheek=smoothstep(.026,.004,length(vec2(abs(r.x)-.064,r.y-1.508)));c=mix(c,vec3(1.,.36,.48),cheek*.40);
   c=mix(c,mix(vec3(.45,.04,.22),vec3(1.),step(up-.008,q.y)),mouth);}
+ // Apply the kata palette to the unposed body, so raised limbs stay dressed.
+ if(uGi>.5 && r.y<1.36 && p!=8){
+  bool trim=r.y<.18||abs(r.y-.88)<.052||abs(r.x)>.43;
+  c=trim?vec3(.055,.16,.51):vec3(1.,.38,.035);
+  gloss=.05;glow=0.;
+ }
  float d=dot(N,uSun),lit=smoothstep(-.18,.34,d);float ao=mix(.50,1.,vAO);
  vec3 shade=c*mix(uShade*1.25+.18,vec3(1.),.42);
  vec3 col=mix(shade,c*(uLight*.30+.70),lit*mix(.55,1.,vAO))*mix(vec3(ao)*mix(uShade+.35,vec3(1.),ao),vec3(1.),.45);
@@ -436,7 +442,7 @@ class Stage{
   const g=this.gl,T=this.targets,w=WORLDS[this.world],layer=show.layer,beat=show.beat,pulse=Math.pow(.5+.5*Math.cos(beat*2*Math.PI),2),time=now/1000,A=this.w/this.h;
   const c=this.cam,shake=this.speed*.012,eye=V3.add(c.eye,[Math.sin(time*31)*shake,Math.sin(time*37)*shake,0]),V=mat4.view(eye,c.at,c.roll||0),P=mat4.proj(c.fov*RAD,A,.2,120),VP=mat4.mul(P,V),sun=V3.norm(w.sky===0?[-.35,.75,.75]:w.sun);
   const world={uVP:VP,uEye:eye,uSun:sun,uLight:hex(w.light),uShade:hex(w.shade),uFog:w.quiet?V3.mix(hex(w.fog),hex('#ffc3a0'),this.mood):hex(w.fog),uMood:this.mood,uStorm:this.storm,uCracks:this.cracks,uRim:hex(w.rim),uFar:w.far,uBeat:beat,uTime:time,uPulse:pulse,uFlash:this.speed};
-  const dancer={...world,uBeat:pulse,uRes:[this.w,this.h],uLine:this.h*.0052};
+  const dancer={...world,uGi:this.world===3?1:0,uBeat:pulse,uRes:[this.w,this.h],uLine:this.h*.0052};
   g.disable(g.BLEND);g.enable(g.DEPTH_TEST);g.depthMask(true);g.disable(g.STENCIL_TEST);g.enable(g.CULL_FACE);
   g.bindFramebuffer(g.FRAMEBUFFER,T.reflect.f);g.viewport(0,0,T.reflect.w,T.reflect.h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
   if(this.mirror&&!this.absent){g.frontFace(g.CW);g.colorMask(true,true,true,true);this.drawDancers(3,dancer);g.frontFace(g.CCW)}

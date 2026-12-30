@@ -8,7 +8,7 @@ const SONGS=[
  {name:'Minuit club',style:'Disco house',bpm:120,offset:-.012,file:'0.mp3',a:'#ff4fc6',b:'#4a22d8',world:1},
  {name:'Turbo étoile',style:'Euro disco',bpm:128,offset:.06,file:'1.mp3',a:'#19c6e8',b:'#5a25d0',world:2}
 ];
-const LEGEND={name:'Les gardiens de l’aube',style:'Kata épique : 3 transformations, 1 météore à détruire',bpm:120,offset:0,file:'3.mp3',a:'#ff7a26',b:'#5a1fb0',world:3,kata:true};
+const LEGEND={name:'Les gardiens de l’aube',style:'Kata épique : kimono orange, cheveux d’or et foudre bleue',bpm:120,offset:0,file:'3.mp3',a:'#ff7a26',b:'#5a1fb0',world:3,kata:true};
 let stage;try{stage=new Stage($('stage'))}catch(e){stage=null;$('info').textContent='Affichage 3D impossible sur cet appareil. Mets à jour Android System WebView.';throw e}
 const camera=new Camera($('cam'),$('mask')),recorder=new Recorder(audio),kata=new Kata(stage,camera);
 let mode='danse',danced=SONGS[0];

@@ -1,6 +1,6 @@
 'use strict';
 // Kata: the filmed players become energy guardians. Script, body anchors, costumes and powers.
-// The three guardians (Foudre, Comète, Volcan), their armour and their powers are original DanceKid designs.
+// The three guardians (Foudre, Comète, Volcan), their energy and their powers are original DanceKid designs.
 
 const SCRIPT=[[0,'garde'],[4,'garde-'],[8,'charge'],[12,'charge'],[16,'bloc'],[20,'poing'],[22,'poing-'],[24,'poing'],[26,'poing-'],[28,'charge'],[32,'eveil'],
  [36,'garde'],[40,'pied'],[44,'pied-'],[48,'poing'],[50,'poing-'],[52,'poing'],[54,'poing-'],[56,'bloc'],[60,'charge'],[64,'eveil'],
@@ -8,9 +8,9 @@ const SCRIPT=[[0,'garde'],[4,'garde-'],[8,'charge'],[12,'charge'],[16,'bloc'],[2
  [92,'orbe'],[96,'orbe'],[100,'orbe'],[104,'vague'],[108,'vague'],[112,'vague'],[116,'ciel'],[120,'ciel'],[124,'ciel'],[128,'ciel'],[132,'ciel'],[136,'lancer'],[140,'eveil'],[144,'victoire'],[148,'victoire-'],[152,'victoire']];
 const AWAKE=[32,64,88],WAVE=[104,115],GATHER=[116,136],IMPACT=140,END=157;
 const HEROES=[
- {name:'Foudre',col:'#38d6ff',deep:'#2a36d8',light:'#e6fbff',plate:'#dfe9ff',dark:'#26307e',trim:'#38d6ff',scarf:['#2447e6','#38d6ff']},
- {name:'Comète',col:'#ff5ad2',deep:'#8a1fc4',light:'#fff0fb',plate:'#ffe3f4',dark:'#64207c',trim:'#ffb13a',scarf:['#d81f8e','#ffb3ea']},
- {name:'Volcan',col:'#ff5426',deep:'#8f1030',light:'#ffd09a',plate:'#6a4a5c',dark:'#3a1f34',trim:'#ffb52e',scarf:['#c2261f','#ff9a3a']}
+ {name:'Foudre',col:'#38d6ff',deep:'#2a36d8',light:'#e6fbff',trim:'#5184df',scarf:['#122f85','#2051b4']},
+ {name:'Comète',col:'#ff5ad2',deep:'#8a1fc4',light:'#fff0fb',trim:'#5184df',scarf:['#122f85','#2051b4']},
+ {name:'Volcan',col:'#ff5426',deep:'#8f1030',light:'#ffd09a',trim:'#5184df',scarf:['#122f85','#2051b4']}
 ];
 const METEOR=[0,7.0,-20];
 
@@ -18,11 +18,36 @@ const QUAD=`uniform mat4 uVP;uniform vec3 uAt;uniform vec2 uHalf;uniform float u
 const FBM=NOISE+'float fbm(vec2 p){return noise(p)*.54+noise(p*2.1+7.)*.29+noise(p*4.3+3.)*.17;}\n';
 const POWER={
  // The player, cut out of the room: coarse mask from the worker, sharp edge from the empty-room picture
- hero:[QUAD,`uniform sampler2D uVid,uStill,uMask;uniform vec4 uRect;uniform vec3 uCol;uniform float uLevel,uFlash;uniform int uLane;in vec2 vQ;out vec4 o;
+ hero:[QUAD,`uniform sampler2D uVid,uStill,uMask;uniform vec3 uAt;uniform vec2 uHalf,uHead;uniform vec4 uBody,uHands;uniform float uWidth;uniform vec4 uRect;uniform vec3 uCol;uniform float uLevel,uFlash;uniform int uLane;in vec2 vQ;out vec4 o;
 void main(){vec2 m=mix(uRect.xy,uRect.zw,vec2(vQ.x*.5+.5,.5-vQ.y*.5));vec4 k=texture(uMask,m);float wide=k[uLane],in1=k.a*step(.02,wide);if(wide<.03)discard;
  vec2 v=vec2(1.-m.x,m.y);vec3 c=texture(uVid,v).rgb;float d=length(c-texture(uStill,v).rgb);
  float a=mix(smoothstep(.10,.22,d),1.,smoothstep(.72,.98,in1))*smoothstep(.10,.42,in1);
  float g=dot(c,vec3(.3,.55,.15));c=mix(vec3(g),c,1.22);c=(c-.5)*1.10+.54;
+ // Recolour inside the existing high-resolution cutout. Keep real faces and hands.
+ vec2 pos=uAt.xy+vQ*uHalf;
+ vec2 axis=uBody.xy-uBody.zw;
+ float height=max(.10,length(axis));
+ vec2 up=axis/height;
+ vec2 local=pos-uBody.zw;
+ float y=dot(local,up)/height;
+ float x=dot(local,vec2(up.y,-up.x))/uWidth;
+ float side=abs(x);
+ float boots=1.-smoothstep(.15,.19,pos.y);
+ float folds=sin(side*13.+y*4.)+.4*cos(y*23.-side*4.);
+ float tone=clamp(.24+g*.77+folds*.12,.0,1.);
+ vec3 orange=mix(vec3(.69,.13,.025),vec3(1.,.51,.045),smoothstep(.18,.49,tone));
+ orange+=vec3(.0,.19,.09)*smoothstep(.68,.76,tone);
+ vec3 navy=mix(vec3(.025,.055,.23),vec3(.09,.30,.71),tone);
+ float cuff=min(distance(pos,uHands.xy),distance(pos,uHands.zw))/uWidth;
+ float wrist=smoothstep(.15,.20,cuff)*(1.-smoothstep(.29,.34,cuff));
+ float torso=1.-smoothstep(.54,.68,side);
+ float shirt=torso*(1.-smoothstep(.95,1.05,y));
+ float pants=1.-smoothstep(.01,.17,y);
+ float belt=(1.-smoothstep(.055,.095,abs(y-.035)))*torso;
+ vec3 fabric=mix(orange,navy,max(max(boots,belt),wrist));
+ float face=smoothstep(.40,.49,length((pos-uHead)/vec2(uWidth,uWidth*1.10)));
+ float coverage=max(max(shirt,pants),wrist)*smoothstep(.11,.16,cuff)*face;
+ c=mix(c,fabric,coverage);
  float edge=1.-smoothstep(.45,.92,wide);c+=uCol*(edge*(.30+.35*uLevel)+uFlash*.35);
  o=vec4(clamp(c,0.,1.15)*a,a);}`],
  // Flames that rise from the silhouette, in flat manga bands
@@ -32,17 +57,6 @@ void main(){vec2 q=vec2(vQ.x*.5+.5,.5-vQ.y*.5);vec2 m=mix(uRect.xy,uRect.zw,q);v
  float n=fbm(vec2(q.x*9.+uSeed,q.y*7.+t*2.6));float v=f*(.55+.85*n)*(.62+.38*uPower);
  float b0=smoothstep(.20,.24,v),b1=smoothstep(.34,.38,v),b2=smoothstep(.52,.56,v);vec3 c=mix(mix(uDeep,uCol,b1),mix(uCol,uLight,.40),b2);float a=b0*(.50+.30*b1);
  a*=mix(1.,smoothstep(.50,.24,f)*.34,uFront);a*=smoothstep(1.,.86,abs(vQ.x))*smoothstep(1.,.9,vQ.y);o=vec4(c*a,a*mix(.10,.05,uFront));}`],
- // Mane of living fire around the head. The face stays free.
- mane:[QUAD,FBM+`uniform vec3 uCol,uDeep,uLight;uniform float uPower,uTime,uSeed,uWind,uFront;in vec2 vQ;out vec4 o;
-void main(){vec2 q=vQ*1.45+vec2(0.,.42);float t=uTime*2.1+uSeed;float up=max(0.,q.y+.10);
- q.x+=-uWind*up*up*.55+sin(q.y*4.2-t*2.3)*.09*up+(noise(vec2(q.x*3.,q.y*3.-t*2.4))-.5)*.34*up;
- float r=length(q*vec2(1.,.94)),an=atan(q.x,q.y+.02);float curl=noise(vec2(an*2.6+uSeed,r*2.2-t*1.7))*.62+noise(vec2(an*5.2-uSeed,r*3.6-t*2.5))*.38;
- float crown=pow(max(0.,cos(an*.56)),1.5);float len=.33+(.18+1.02*uPower*crown)*(.34+.86*curl);float s=(len-r)/len;
- vec2 fc=(q-vec2(0.,-.10))/vec2(.225,.315);float face=length(fc);float fringe=.94+.16*noise(vec2(an*7.,t*1.2));
- float hole=smoothstep(fringe-.05,fringe+.05,face);float a=smoothstep(.0,.05,s)*hole*smoothstep(-.52,-.30,q.y);
- float heat=s*1.02+curl*.42-.06;vec3 c=mix(uDeep,uCol,smoothstep(.22,.27,heat));c=mix(c,mix(uCol,uLight,.30),smoothstep(.66,.71,heat));c=mix(c,mix(uCol,uLight,.72),smoothstep(1.12,1.18,heat));
- c=mix(uDeep*.42,c,smoothstep(.035,.085,s)*smoothstep(fringe,fringe+.10,face)); // ink line
- a*=smoothstep(.0,.25,uPower)*(uFront>.5?.92:1.);o=vec4(c*a,a*.09);}`],
  // kind: 0 energy ball, 1 shock ring, 2 dark meteor, 3 hero star, 4 explosion
  burst:[QUAD,FBM+`uniform int uKind;uniform vec3 uCol,uDeep,uLight,uCols[3];uniform float uPower,uTime,uSeed;in vec2 vQ;out vec4 o;
 void main(){vec2 q=vQ;float r=length(q),an=atan(q.y,q.x),t=uTime;vec3 c=vec3(0);float a=0.,g=0.;
@@ -58,10 +72,17 @@ void main(){vec2 q=vQ;float r=length(q),an=atan(q.y,q.x),t=uTime;vec3 c=vec3(0);
  a*=smoothstep(1.,.95,r);o=vec4(c*smoothstep(1.,.95,r),a);o.a=a;if(a<.001&&g<.001&&dot(c,c)<1e-5)discard;}`],
  // Energy beams: u along, v across
  beam:[`uniform mat4 uVP;layout(location=0)in vec3 aPos;layout(location=1)in vec4 aCol;layout(location=2)in vec2 aUV;out vec4 vC;out vec2 vU;void main(){vC=aCol;vU=aUV;gl_Position=uVP*vec4(aPos,1.);}`,FBM+`uniform float uTime;in vec4 vC;in vec2 vU;out vec4 o;void main(){float s=abs(vU.y*2.-1.);float n=fbm(vec2(vU.x*7.-uTime*9.,vU.y*3.));float e=s+(n-.5)*.42;float core=smoothstep(.42,.34,e),mid=smoothstep(.74,.68,e),out1=smoothstep(1.,.55,s);vec3 c=vC.rgb*out1*.45+vC.rgb*mid*.60+vec3(1.)*core*.62;o=vec4(c*vC.a,mid*.34*vC.a);}`],
- // Scarves and sashes in flat colours with an ink border
+ // Sashes in flat colours with an ink border
  cloth:[`uniform mat4 uVP;layout(location=0)in vec3 aPos;layout(location=1)in vec4 aCol;layout(location=2)in vec2 aUV;out vec4 vC;out vec2 vU;void main(){vC=aCol;vU=aUV;gl_Position=uVP*vec4(aPos,1.);}`,`uniform vec3 uTrim;in vec4 vC;in vec2 vU;out vec4 o;void main(){float e=min(vU.y,1.-vU.y);vec3 c=vC.rgb;c=mix(uTrim,c,step(.17,e));c=mix(c*.24,c,smoothstep(.045,.075,e));float tip=smoothstep(1.,.985,vU.x+abs(vU.y-.5)*.10);o=vec4(c*tip*vC.a,tip*vC.a);}`],
- // Painted armour pieces, which materialise from bottom to top
- armour:[QUAD,`uniform sampler2D uArt;uniform vec4 uCell;uniform vec3 uCol;uniform float uShow,uLit;in vec2 vQ;out vec4 o;void main(){vec2 q=vec2(vQ.x*.5+.5,.5-vQ.y*.5);vec4 t=texture(uArt,uCell.xy+uCell.zw*q);float y=1.-q.y,l=uShow*1.15;float on=smoothstep(l,l-.03,y);float line=smoothstep(.09,.0,abs(y-l))*t.a*step(uShow,.995);vec3 c=t.rgb*on*(1.+uLit*.35)+uCol*line*1.6+uCol*t.a*on*uLit*.18;o=vec4(c,t.a*on);}`],
+ // The three cells contain the gi and the two stages of the hair filter.
+ costume:[QUAD,`uniform sampler2D uArt;uniform float uHair,uGold;in vec2 vQ;out vec4 o;
+ void main(){
+  vec2 q=vec2(vQ.x*.5+.5,.5-vQ.y*.5);
+  vec2 uv=vec2((q.x+uHair)/3.,q.y);
+  vec4 base=texture(uArt,uv);
+  vec4 gold=texture(uArt,uv+vec2(1./3.,0.));
+  o=mix(base,gold,uGold);
+ }`],
  rock:[`uniform mat4 uVP;layout(location=0)in vec3 aPos;layout(location=1)in vec3 aNor;layout(location=2)in vec4 aAt;layout(location=3)in vec4 aQ;layout(location=4)in vec4 aS;out vec3 vN,vW;flat out float vT;vec3 rot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}void main(){vec3 p=rot(aQ,aPos*aS.xyz)+aAt.xyz;vN=rot(aQ,normalize(aNor/aS.xyz));vW=p;vT=aAt.w;gl_Position=uVP*vec4(p,1.);}`,NOISE+`uniform vec3 uCols[3],uLift;in vec3 vN,vW;flat in float vT;out vec4 o;void main(){vec3 n=normalize(vN);float l=floor(clamp(dot(n,normalize(vec3(-.4,.75,.6)))*.5+.55,0.,.99)*3.)/2.;vec3 c=mix(vec3(.30,.11,.34),vec3(.98,.58,.44),l);c*=.86+.22*step(.5,noise(vec2(vW.x*7.+vT*9.,vW.y*11.)));int k=int(vT);float under=smoothstep(.2,-.9,n.y);c=mix(c,uCols[k],under*.75);o=vec4(c,under*.35);}`]
 };
 
@@ -74,7 +95,7 @@ function readBody(points,lane,old){
  // Head: climb from the trunk through connected pixels, close to the axis of the body
  const mid=Math.round(floor-(old?old.H:floor-top)*.5);let head=mid;
  for(let x=Math.max(lane*64,cx-4);x<=Math.min(lane*64+63,cx+4);x++){let y=mid,miss=0;while(y>top&&miss<3){y--;miss=rows[y*192+x]?0:miss+1}y+=miss;if(y<head)head=y}
- let H=old?.H||floor-head;const now=floor-head;H+=(now-H)*(now>H?(now>H*1.3?.02:.10):.004); // tall poses teach the height, crouching does not
+ let H=old?.H||floor-head;const now=floor-head;if(now<12||H<12)return null;H+=(now-H)*(now>H?(now>H*1.3?.02:.10):.004); // tall poses teach the height, crouching does not
  head=Math.max(head,floor-H*1.05);
  const span=floor-head,hx=(()=>{let s=0,c=0;for(let y=head;y<head+span*.14;y++)for(let x=Math.max(lane*64,cx-9);x<Math.min(lane*64+64,cx+10);x++)if(rows[y*192+x]){s+=x;c++}return c?s/c:cx})();
  const hands=[-1,1].map(s=>{const sx=hx+s*H*.10,sy=head+span*.24;let best=0,at=[hx+s*H*.17,floor-H*.44];for(const n of points){const x=n%192,y=n/192|0;if((x-hx)*s<H*.11||y>floor-span*.46)continue;const d=Math.hypot(x-sx,(y-sy)*1.05);if(d>best){best=d;at=[x,y]}}return at});
@@ -89,7 +110,7 @@ class Kata{
   this.reset()
  }
  static play=arrange(SCRIPT,KATA,END-1,false);
- reset(){this.beat=-8;this.shocks.length=this.strikes.length=this.bolts.length=0;this.feet=[-99,0,0,-99,0,0,-99,0,0];this.done=new Set();this.stage.mood=0;this.stage.white=this.stage.impact=0}
+ reset(){this.level=0;this.p=null;this.beat=-8;this.shocks.length=this.strikes.length=this.bolts.length=0;this.feet=[-99,0,0,-99,0,0,-99,0,0];this.done=new Set();this.stage.mood=0;this.stage.white=this.stage.impact=0}
  rest(i){const x=(i-1)*1.4;return {x,s:.0205,head:[x,1.62],neck:[x,1.34],hip:[x,.86],hands:[[x-.3,.8],[x+.3,.8]],floor:0,tilt:0,w:.36,vx:0,seen:false}}
  /** filmed: players from the camera. Otherwise the 3D dancers take the powers, in the menu or without a camera. */
  setFilmed(on){
@@ -104,7 +125,7 @@ class Kata{
   this.video=[tex(),tex()];this.still=tex();this.maskTex=tex();this.art=tex();this.stillFrom=null;
   g.bindTexture(g.TEXTURE_2D,this.art.t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,Kata.paint());g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
   const attr=(vao,buf,list,stride,div=0)=>{g.bindVertexArray(vao);g.bindBuffer(g.ARRAY_BUFFER,buf);for(const [l,n,o] of list){g.enableVertexAttribArray(l);g.vertexAttribPointer(l,n,g.FLOAT,false,stride,o);g.vertexAttribDivisor(l,div)}};
-  this.strip={vao:g.createVertexArray(),buf:g.createBuffer(),data:new Float32Array(9*6000)};g.bindBuffer(g.ARRAY_BUFFER,this.strip.buf);g.bufferData(g.ARRAY_BUFFER,this.strip.data.byteLength,g.DYNAMIC_DRAW);attr(this.strip.vao,this.strip.buf,[[0,3,0],[1,4,12],[2,2,28]],36);
+  this.strip={vao:g.createVertexArray(),buf:g.createBuffer(),data:new Float32Array(9*12288)};g.bindBuffer(g.ARRAY_BUFFER,this.strip.buf);g.bufferData(g.ARRAY_BUFFER,this.strip.data.byteLength,g.DYNAMIC_DRAW);attr(this.strip.vao,this.strip.buf,[[0,3,0],[1,4,12],[2,2,28]],36);
   // One faceted stone, reused for every slab and boulder
   const m=[],P=[],rnd=(s=>()=>((s=Math.imul(s,1103515245)+12345&0x7fffffff)/0x7fffffff))(11);for(let a=0;a<=3;a++)for(let b=0;b<6;b++){const t=-Math.PI/2+Math.PI*a/3,u=(b+a*.5)/6*2*Math.PI,q=.78+rnd()*.34;P.push(a%3?[Math.cos(t)*Math.cos(u)*q,Math.sin(t)*q,Math.cos(t)*Math.sin(u)*q]:[0,Math.sin(t)*.9,0])}
   const face=(a,b,c)=>{const n=V3.norm(V3.cross(V3.sub(b,a),V3.sub(c,a))),o=V3.dot(n,a)<0?V3.mul(n,-1):n;for(const p of [a,b,c])m.push(...p,...o)};
@@ -114,27 +135,51 @@ class Kata{
   this.stones=[];const R=(s=>()=>((s=Math.imul(s,1103515245)+12345&0x7fffffff)/0x7fffffff))(5);
   for(let h=0;h<3;h++){for(let k=0;k<13;k++){const a=k/13*2*Math.PI+R()*.3;this.stones.push({h,slab:true,a,r:.52+R()*.30,size:[.13+R()*.10,.05+R()*.03,.15+R()*.13],lift:.6+R()*.6,yaw:R()*.8-.4})}for(let k=0;k<17;k++){const a=R()*2*Math.PI;this.stones.push({h,a,r:.55+R()*.75,size:(q=>[q,q*(.7+R()*.5),q])(.028+R()*R()*.11),lift:.25+R()*2.0,phase:R()*6.28,spin:R()*2-1,axis:V3.norm([R()-.5,R()-.5,R()-.5])})}}
  }
- /** Original armour art: chest plate, shoulder guard and belt for each guardian, 3 columns by 3 rows. */
+ // Atlas drawn once. The face is a transparent opening below the fringe.
  static paint(){
-  const S=256,c=document.createElement('canvas');c.width=c.height=S*3;const x=c.getContext('2d');
-  HEROES.forEach((h,i)=>{
-   const cell=(r,fn)=>{x.save();x.translate(i*S,r*S);x.beginPath();x.rect(2,2,S-4,S-4);x.clip();x.lineJoin=x.lineCap='round';fn();x.restore()};
-   const shape=(d,fill,w=7)=>{const p=new Path2D(d);x.fillStyle=fill;x.fill(p);x.lineWidth=w;x.strokeStyle='#1a0b33';x.stroke(p);return p},inside=(p,d,fill)=>{x.save();x.clip(p);x.fillStyle=fill;x.fill(new Path2D(d));x.restore()};
-   const gem=(gx,gy,r)=>{const g=x.createRadialGradient(gx-r*.3,gy-r*.3,1,gx,gy,r);g.addColorStop(0,'#fff');g.addColorStop(.45,h.col);g.addColorStop(1,h.deep);x.beginPath();x.arc(gx,gy,r,0,7);x.fillStyle=g;x.fill();x.lineWidth=6;x.strokeStyle='#1a0b33';x.stroke()};
-   cell(0,()=>{ // chest
-    const body=['M40 34 L96 22 L128 44 L160 22 L216 34 L206 120 L178 206 L128 236 L78 206 L50 120 Z','M42 44 Q84 14 128 40 Q172 14 214 44 Q222 130 184 196 Q156 232 128 236 Q100 232 72 196 Q34 130 42 44 Z','M36 40 L82 26 L104 40 L152 40 L174 26 L220 40 L212 104 L222 138 L186 210 L150 226 L128 214 L106 226 L70 210 L34 138 L44 104 Z'][i],p=shape(body,h.plate,9);
-    inside(p,'M128 0 L256 0 L256 256 L128 256 Z','#1a0b3322');inside(p,'M0 150 L128 188 L256 150 L256 256 L0 256 Z',h.dark);
-    if(i===0){shape('M128 58 L176 84 L152 150 L128 170 L104 150 L80 84 Z',h.dark,6);inside(p,'M40 60 L84 92 L70 104 L36 80 Z M216 60 L172 92 L186 104 L220 80 Z',h.trim)}
-    if(i===1){const s=[];for(let k=0;k<12;k++){const a=k*Math.PI/6,r=k%2?30:62;s.push((k?'L':'M')+(128+Math.sin(a)*r)+' '+(106-Math.cos(a)*r))}shape(s.join(' ')+'Z',h.trim,6);inside(p,'M40 170 Q128 214 216 170 L216 186 Q128 230 40 186Z',h.trim)}
-    if(i===2){shape('M60 64 L112 62 L104 110 L66 118 Z',h.dark,6);shape('M196 64 L144 62 L152 110 L190 118 Z',h.dark,6);inside(p,'M52 130 L96 146 L84 156 L118 172 L104 190 L128 206 L152 190 L138 172 L172 156 L160 146 L204 130 L196 150 L176 176 L128 226 L80 176 L60 150 Z',h.trim)}
-    gem(128,[108,106,136][i],[24,22,25][i])});
-   cell(1,()=>{ // left shoulder guard, mirrored for the right one
-    if(i===0){const p=shape('M232 60 Q150 12 74 62 L14 100 L62 118 L26 164 L92 160 L84 206 Q170 210 236 156 Z',h.plate,9);inside(p,'M232 118 Q150 90 70 150 L80 210 L240 200 Z',h.dark);inside(p,'M226 74 Q150 40 86 78 L82 92 Q150 58 228 92 Z',h.trim)}
-    if(i===1){const p=shape('M234 58 Q120 -4 48 84 Q16 142 40 196 Q92 160 126 196 Q166 162 196 190 Q236 170 236 120 Z',h.plate,9);inside(p,'M240 110 Q130 66 40 196 L250 220 Z',h.trim);shape('M150 74 L160 98 L186 100 L166 116 L174 142 L150 128 L126 142 L134 116 L114 100 L140 98 Z',h.col,5)}
-    if(i===2){const p=shape('M236 66 L196 28 L140 44 L104 16 L78 62 L26 66 L44 116 L18 152 L60 176 L70 218 L132 196 L190 206 L238 160 Z',h.plate,9);inside(p,'M250 120 L170 108 L140 140 L96 128 L70 230 L250 230 Z',h.dark);inside(p,'M232 96 L176 90 L150 118 L104 104 L56 140 L62 156 L108 124 L152 138 L182 108 L234 114 Z',h.trim)}
-   });
-   cell(2,()=>{const p=shape('M16 92 Q128 124 240 92 L236 142 Q128 176 20 142 Z',h.dark,8);inside(p,'M16 100 Q128 132 240 100 L240 110 Q128 142 16 110Z',h.trim);inside(p,'M18 130 Q128 162 238 130 L238 138 Q128 170 18 138Z',h.trim);shape(i===1?'M128 84 Q176 92 170 134 Q160 176 128 180 Q96 176 86 134 Q80 92 128 84Z':'M128 78 L172 104 L166 156 L128 184 L90 156 L84 104 Z',h.plate,8);gem(128,132,24)})
-  });return c
+  const c=document.createElement('canvas'),S=384;c.width=S*3;c.height=S;
+  const x=c.getContext('2d');x.scale(S/256,S/256);x.lineJoin='round';x.lineCap='round';
+  function path(d,col,edge='',width=3){
+   const p=new Path2D(d);
+   if(col){x.fillStyle=col;x.fill(p)}
+   if(edge){x.strokeStyle=edge;x.lineWidth=width;x.stroke(p)}
+  }
+  const line=(d,col,w=2)=>path(d,null,col,w);
+  const ink='#241328',blue='#163d99',navy='#091e58',orange='#ff8315',rust='#c5380d';
+  // Wrap-front gi, indigo undershirt, gathered folds and wide sash.
+  path('M7 55 L26 19 83 7 Q128 39 173 7 L230 19 249 55 210 88 196 80 192 179 198 201 185 223 73 223 58 205 66 181 60 79 48 89Z',blue,ink,5);
+  path('M58 25 Q130 63 198 22 L135 125Z',navy);
+  path('M69 30 Q137 56 184 25 Q151 62 105 53Z','#4274e0');
+  path('M13 44 L32 14 82 6 Q89 54 129 105 Q172 55 174 6 L224 14 244 44 205 81 193 73 199 132 190 165 199 194 188 214 66 214 56 193 65 166 57 133 63 73 51 82Z',orange,ink,4);
+  path('M33 18 L50 73 56 39 64 108 95 150 66 137 83 174 125 202 63 193 71 166 58 124 64 74 52 79Z M220 18 L207 67 202 46 190 95 196 133 179 174 195 190 128 204 173 163 145 171 184 125 161 134 194 69 204 76Z',rust);
+  path('M77 12 Q74 70 128 123 Q175 72 185 18 Q173 50 129 101 Q93 53 77 12Z','#e64c0c');
+  path('M34 16 L72 10 54 24 48 51Z M187 12 L221 17 202 25 176 77Z M89 110 L121 133 163 100 122 149Z','#ffbc35');
+  line('M80 9 Q86 55 128 104 Q171 51 174 8 M94 83 Q116 109 141 116 M108 187 L75 155 M159 189 L182 161', '#762009',2.4);
+  path('M59 188 Q129 199 197 187 L191 225 Q129 237 64 225Z',navy,ink,4);
+  path('M62 192 Q121 202 194 190 L191 200 104 215 190 207 190 219 Q134 210 65 223Z',blue);
+  line('M69 197 Q126 207 187 194 M81 221 L170 214','#5184e2',3);
+  path('M113 197 L136 193 147 209 133 228 115 223 107 209Z',blue,navy,4);
+  path('M115 200 L134 197 119 212 135 224 115 220Z','#4775d1');
+  // Turtle-school round patch, vector strokes so no CJK font is required.
+  x.save();x.translate(166,114);x.rotate(-.16);
+  x.beginPath();x.arc(0,0,22,0,Math.PI*2);x.fillStyle='#fff9db';x.fill();x.strokeStyle=ink;x.lineWidth=3.5;x.stroke();
+  line('M-10 -7 L-4 -14 7 -14 2 -8 M-12 -7 H11 V6 H-12Z M-11 0 H10 M0 -8 V10 Q0 15 11 12 L13 9',ink,3.3);
+  x.restore();
+  x.translate(256,0);
+  // Swept black locks.
+  path('M82 220 Q58 204 19 209 L58 186 Q34 161 5 163 Q31 143 65 151 Q47 110 12 108 Q46 84 89 113 Q83 73 61 46 Q106 64 123 112 Q132 70 119 39 Q147 66 146 117 Q160 99 163 74 Q174 111 165 126 Q201 112 239 129 L201 149 Q228 143 252 155 L189 190 221 193 172 215 Q175 184 157 170 Q161 195 130 210 Q143 186 129 161 Q110 174 106 209 L91 182Z','#0a0c1b','#030514',4);
+  path('M23 107 Q62 96 87 129 L65 119 81 139 Q57 116 23 107 M76 61 Q111 87 122 138 L96 103 107 116Z M176 145 Q202 129 225 130 L180 152 199 137Z M20 163 L65 162 89 179Z M182 175 L233 155 206 174Z','#293654');
+  line('M88 166 Q98 142 122 151 M131 150 Q158 141 168 174 M137 110 L129 70','#47506b',2);
+  x.translate(256,0);
+  // Upward golden blades with amber shadow planes and warm highlights.
+  const rim='#8c390b',gold='#ffdc1b';
+  path('M80 220 L39 194 61 194 Q26 160 19 103 L54 136 Q30 85 43 48 L81 99 71 38 102 73 Q122 45 131 5 L150 76 185 26 179 90 Q202 74 225 46 L207 121 236 94 Q231 154 193 186 L220 180 173 218 Q176 180 144 168 L117 171 Q86 179 80 220Z',gold,rim,4);
+  path('M24 113 L82 169 53 153 85 189 78 205 Q54 168 24 113 M47 63 L98 134 71 113 86 144Z M77 53 L104 88 114 139Z M132 14 L147 85 121 137 134 77 122 93Z M183 35 L172 110 141 142 159 99 148 107Z M220 62 L193 144 165 158 192 112 174 127Z M232 107 L194 181 171 192Z','#ff9410');
+  path('M52 87 L80 120 67 114Z M128 28 L108 110 100 92Z M177 49 L145 111 150 88Z M213 72 L169 128 175 110Z M222 124 L181 171 188 152Z','#fffbc3');
+  path('M127 159 Q107 125 83 146 Q60 169 64 202 L83 179 76 222 Q104 174 127 159Z M128 159 Q148 126 173 147 Q191 162 185 205 Q168 172 128 159Z','#ffe539',rim,3);
+  path('M81 204 Q92 148 120 154 L104 165 110 165Z M143 154 Q169 144 179 185 L165 165Z','#ff9514');
+  line('M72 180 Q86 143 109 148 M145 147 Q171 136 180 170','#fffbc3',5);
+  return c
  }
  // ---------- camera pictures and silhouettes always travel in pairs, so the cut-out never trails
  grab(video){if(!this.video)return;const g=this.stage.gl;this.pending=true;g.bindTexture(g.TEXTURE_2D,this.video[1].t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,video)}
@@ -163,7 +208,7 @@ class Kata{
   if(!this.filmed&&now-this.last>33){this.last=now;this.fromDancers()}
   this.follow(dt);
   // Great moments: few flashes, soft ones, spaced by several seconds
-  AWAKE.forEach((t,k)=>{if(cross(t)){st.white=.30;st.impact=k===2?1:.8;st.speed=1;this.anchors.forEach((a,i)=>{if(a.seen){this.shock([a.x,.9,.15],2.3+k*.4,HEROES[i]);st.hits[i]=1;this.debris(i,18+k*10)}});this.onshout?.(['KRAAAK !','VRAOUM !','LÉGENDE !'][k])}});
+  AWAKE.forEach((t,k)=>{if(cross(t)){st.white=.30;st.impact=k===2?1:.8;st.speed=1;this.anchors.forEach((a,i)=>{if(a.seen){this.shock([a.x,.9,.15],2.3+k*.4,HEROES[i]);st.hits[i]=1;this.debris(i,18+k*10)}});this.onshout?.(['ÉVEIL DORÉ !','FOUDRE BLEUE !','PLEINE PUISSANCE !'][k])}});
   if(cross(WAVE[0])){st.speed=1;st.impact=.7;this.onshout?.('VAGUE STELLAIRE !')}
   if(cross(GATHER[1])){st.speed=1;st.impact=.8;this.onshout?.('NOVA DES HÉROS !')}
   if(cross(IMPACT)){st.white=.85;st.speed=1;this.onshout?.('BOUUUM !');st.burst();for(let k=0;k<3;k++)this.shocks.push({at:METEOR,size:9+k*4,age:-k*.18,life:1.3,h:HEROES[k]})}
@@ -175,7 +220,7 @@ class Kata{
    // Energy flows from the raised hands to the hero star
    if(a.seen&&p.nova>0&&p.fly<=0&&Math.random()<dt*46){const h=a.hands[Math.random()*2|0],s=this.star(p);st.emit({p:[h[0],h[1],.05],v:V3.mul(V3.sub(s,[h[0],h[1],0]),1.25),life:.8,size:.055,c:hex(HEROES[i].light),shape:3})}
    if(a.seen&&p.orb>.02&&beat<WAVE[0]&&Math.random()<dt*60){const o=this.core(a),q=Math.random()*6.28,r=.5+Math.random()*.4;st.emit({p:[o[0]+Math.cos(q)*r,o[1]+Math.sin(q)*r,.25],v:[-Math.cos(q)*r*2,-Math.sin(q)*r*2,0],life:.48,size:.05,c:hex(HEROES[i].col),shape:3})}});
-  this.boltAge+=dt;if(this.boltAge>.075){this.boltAge=0;this.strikeLightning()}
+  this.boltAge+=dt;if(this.boltAge>.115){this.boltAge=0;this.strikeLightning()}
   this.weave(dt)
  }
  shock(at,size,h){this.shocks.push({at,size,h,age:0,life:.62})}
@@ -205,24 +250,30 @@ class Kata{
    a.vx+=((a.head[0]-hx)/Math.max(dt,.004)-a.vx)*(1-Math.exp(-dt*8));a.tilt=Math.atan2(a.hip[0]-a.neck[0],a.neck[1]-a.hip[1])
   })
  }
- /** Scarf (two long tails) and belt ends: chains of points in the wind. */
+ /** Blue belt ends: chains of points in the wind. */
  weave(dt){
   const t=this.beat*.5;
   this.anchors.forEach((a,i)=>{
-   const roots=[[a.neck[0]-a.w*.22,a.neck[1]+.02,-.05,15,.085,-1],[a.neck[0]+a.w*.22,a.neck[1]+.0,-.06,12,.085,1],[a.hip[0]-a.w*.30,a.hip[1],.10,7,.075,-1],[a.hip[0]-a.w*.16,a.hip[1]-.01,.12,6,.075,-1]];
+   const roots=[[a.hip[0]-.02,a.hip[1]+.01,.10,7,.060,-1],[a.hip[0]+.02,a.hip[1]+.01,.12,6,.053,1]];
    roots.forEach(([x,y,z,n,len,side],k)=>{
     const c=this.cloth[i][k]??=Array.from({length:n},(_,j)=>({p:[x+side*j*len*.6,y-j*len*.4,z],o:null}));if(Math.abs(c[0].p[0]-x)>1)c.forEach((q,j)=>{q.p=[x+side*j*len*.6,y-j*len*.4,z];q.o=null});
-    const h=Math.min(dt,.04);c.forEach((q,j)=>{if(!j){q.p=[x,y,z];return}const o=q.o||q.p,gust=Math.sin(t*5.2-j*.62+i*2+k*1.3)*1.5+Math.sin(t*8.3-j*1.05+k*2)*.7,w=k<2?1:.45,lift=this.level;const acc=[(k<2?(i===0?-1:i===2?1:side)*(3.0+lift*.55):side*1.0)*w+gust*1.2+(-a.vx*1.4),-3.8+w*(1.7+lift*.75)+gust*5.2*w,Math.sin(t*1.7+j*.5)*1.2-.6];const v=V3.mul(V3.sub(q.p,o),.965);q.o=q.p;q.p=V3.add(V3.add(q.p,v),V3.mul(acc,h*h))});
+    const h=Math.min(dt,.04);c.forEach((q,j)=>{if(!j){q.p=[x,y,z];return}const o=q.o||q.p,gust=Math.sin(t*5.2-j*.62+i*2+k*1.3)*1.5+Math.sin(t*8.3-j*1.05+k*2)*.7,w=.42,lift=this.level;const acc=[side*(.6+lift*.28)*w+gust*1.2+(-a.vx*1.4),-3.8+w*(1.7+lift*.75)+gust*5.2*w,Math.sin(t*1.7+j*.5)*1.2-.6];const v=V3.mul(V3.sub(q.p,o),.965);q.o=q.p;q.p=V3.add(V3.add(q.p,v),V3.mul(acc,h*h))});
     for(let it=0;it<6;it++)for(let j=1;j<n;j++){const u=c[j-1],q=c[j],d=V3.sub(q.p,u.p),l=V3.len(d)||1,f=(l-len)/l;if(j===1)q.p=V3.mad(q.p,d,-f);else{q.p=V3.mad(q.p,d,-f*.5);u.p=V3.mad(u.p,d,f*.5)}}
    })
   })
  }
  strikeLightning(){
-  this.bolts.length=0;const R=()=>Math.random()-.5,L=this.level;
-  const bolt=(a,b,rough,w,col,bright,fork=0)=>{let p=[a,b];for(let k=0;k<4;k++){const q=[p[0]];for(let j=1;j<p.length;j++){const m=V3.mix(p[j-1],p[j],.5),d=V3.len(V3.sub(p[j],p[j-1]))*rough;q.push([m[0]+R()*d,m[1]+R()*d,m[2]+R()*d*.4],p[j])}p=q}this.bolts.push({p,w,col,bright});if(fork&&Math.random()<fork){const s=p[p.length>>1];bolt(s,[s[0]+R()*.8,s[1]-Math.random()*.6,s[2]],rough,w*.6,col,bright*.8)}};
-  this.anchors.forEach((a,i)=>{if(!a.seen)return;const col=V3.mix(hex(HEROES[i].col),[1,1,1],.35);
-   for(let k=0;k<4;k++)if(Math.random()<L*.26-.10){const s=Math.random()<.5?-1:1,x=a.x+s*(.22+Math.random()*.25),y=.15+Math.random()*1.5;bolt([x,y,.18],[x+s*(.1+Math.random()*.5),Math.max(.02,y+R()*1.2),.2],.75,.018+.006*L,col,1,.5)}
-   if(L>1.6&&Math.random()<.22)bolt([a.x+R()*.4,.05,.2],[a.x+R()*2.2,.02,R()*1.2],.5,.026,col,1.1,.6);
+  this.bolts.length=0;if(this.level<1.53)return;const R=()=>Math.random()-.5,L=this.level;
+  const bolt=(a,b,rough,w,col,bright,fork=0)=>{let p=[a,b];for(let k=0;k<4;k++){const q=[p[0]];for(let j=1;j<p.length;j++){const m=V3.mix(p[j-1],p[j],.5),d=V3.len(V3.sub(p[j],p[j-1]))*rough;q.push([m[0]+R()*d,m[1]+R()*d,m[2]+R()*d*.4],p[j])}p=q}this.bolts.push({p,w:w*1.5,col,bright},{p,w:w*.43,col:[.92,1,1],bright});if(fork&&Math.random()<fork){const s=p[p.length>>1];bolt(s,[s[0]+R()*.8,s[1]-Math.random()*.6,s[2]],rough,w*.6,col,bright*.8)}};
+  this.anchors.forEach((a,i)=>{if(!a.seen)return;const col=[.035,.31,1];
+   // Branches beside the shoulders and legs, with an ice-white inner stroke.
+   for(const side of [-1,1]){
+    const x=a.hip[0]+side*a.w*1.06, y=a.neck[1]+R()*.23;
+    const knee=[x+side*(.08+Math.random()*.15),a.hip[1]+R()*.32,.12];
+     bolt([x,y,.15],knee,.39,.027,col,.94,L>2.35?.65:.20);
+     bolt(knee,[x+side*R()*.19,.14+Math.random()*.32,.14],.45,.025,col,.92,.35)
+   }
+   if(L>2.35&&Math.random()<.35)bolt([a.x+R()*.4,.05,.2],[a.x+R()*2.2,.02,R()*1.2],.5,.026,col,1.1,.6);
    if(L>2.3&&Math.random()<.055)bolt([a.x+R()*2.4,5.4,-1.2],[a.x+R()*1.2,.0,-.8],.42,.06,col,1.2,1);
    if(this.p.orb>.25){const o=this.core(a);for(const h of a.hands)if(Math.random()<.5)bolt([h[0],h[1],.2],o,.6,.02,col,1)}
    if(this.p.nova>.15&&this.p.fly<=0&&Math.random()<.5){const h=a.hands[Math.random()*2|0];bolt([h[0],h[1],.1],V3.add(this.star(this.p),[R()*.5,-.2,0]),.45,.026,col,1)}})
@@ -231,7 +282,9 @@ class Kata{
  draw({VP,eye,time,beat,pulse,dancer}){
   this.prepare();const st=this.stage,g=st.gl,p=this.p||this.powers(beat),cols=HEROES.flatMap(h=>hex(h.col)),ink=()=>g.blendFuncSeparate(g.ONE,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE_MINUS_SRC_ALPHA),fire=()=>g.blendFuncSeparate(g.ONE,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE),light=()=>g.blendFuncSeparate(g.ONE,g.ONE,g.ONE,g.ONE);
   const quad=(name,at,half,set)=>{const u=st.use(name,{uVP:VP,uAt:at,uHalf:half,uRot:0,uTime:time,...set});if(u.uCols)g.uniform3fv(u.uCols,cols);g.bindVertexArray(st.empty);g.drawArrays(g.TRIANGLE_STRIP,0,4)};
-  const look=i=>({uCol:hex(HEROES[i].col),uDeep:hex(HEROES[i].deep),uLight:hex(HEROES[i].light)}),L=this.level;
+  const L=this.level,gold=ease((L-.35)/.56);
+  const look=i=>({uCol:V3.mix(hex(HEROES[i].col),[1,.76,.045],gold),
+   uDeep:V3.mix(hex(HEROES[i].deep),[1,.24,.01],gold),uLight:V3.mix(hex(HEROES[i].light),[1,1,.75],gold)});
   g.enable(g.BLEND);g.depthMask(false);
   if(this.filmed){st.spirit.home=[0,0,0];ink();st.spirits([[-3.5,-.05,-3.6,1.55],[3.5,-.05,-3.6,1.55]],dancer,[.55,.80,1.])}
   // The meteor comes closer, cracks, then blows up
@@ -249,11 +302,9 @@ class Kata{
    const mask={uMask:st.bind(0,this.maskTex),uLane:{int:i},uSeed:i*7.3};
    if(!this.filmed)g.enable(g.DEPTH_TEST);
    const zb=this.filmed?-.02:a.z-.40;fire();quad('aura',[big.at[0],big.at[1],zb],big.half,{...mask,...look(i),uRect:big.uRect,uPower:power*.85,uFront:0});
-   if(L>.35){ink();this.ribbons(VP,i,[0,1],clamp((L-.35)*2))}
-   if(L>.12)this.mane(quad,fire,a,i,L,zb*.6,look);
-   if(this.filmed){ink();quad('hero',own.at,own.half,{uVid:st.bind(0,this.video[0]),uStill:st.bind(1,this.still),uMask:st.bind(2,this.maskTex),uRect:own.uRect,uLane:{int:i},uCol:hex(h.col),uLevel:clamp(L/3),uFlash:st.hits[i]*.6})}
+   if(this.filmed){ink();quad('hero',own.at,own.half,{uHead:a.head,uHands:[...a.hands[0],...a.hands[1]],uBody:[...a.neck,...a.hip],uWidth:a.w,uVid:st.bind(0,this.video[0]),uStill:st.bind(1,this.still),uMask:st.bind(2,this.maskTex),uRect:own.uRect,uLane:{int:i},uCol:hex(h.col),uLevel:clamp(L/3),uFlash:st.hits[i]*.6})}
    g.disable(g.DEPTH_TEST);
-   if(L>.9)this.armour(quad,ink,a,i,L,VP);
+   this.costume(quad,ink,a,i,L,VP);
    fire();quad('aura',[big.at[0],big.at[1],.06],big.half,{...mask,uMask:st.bind(0,this.maskTex),...look(i),uRect:big.uRect,uPower:power*.9,uFront:1});
    // Hands glow, brighter for the third awakening
    light();const glow=.035+.030*clamp(L)+.02*pulse;if(L>.2)for(const q of a.hands)quad('burst',[q[0],q[1],.1],[glow*2.1,glow*2.1],{uKind:{int:0},uPower:1,...look(i)});
@@ -271,20 +322,24 @@ class Kata{
   g.enable(g.DEPTH_TEST)
  }
  push(n){const g=this.stage.gl;g.bindVertexArray(this.strip.vao);g.bindBuffer(g.ARRAY_BUFFER,this.strip.buf);g.bufferSubData(g.ARRAY_BUFFER,0,this.strip.data,0,n)}
- mane(quad,fire,a,i,L,z,look){
-  const r=a.w*1.62,power=clamp(.18+L*.31,0,1.1);fire();
-  quad('mane',[a.head[0],a.head[1]+r*.34,z],[r,r*1.08],{...look(i),uPower:power,uSeed:i*3.1,uWind:clamp(a.vx*.35+[-.5,.18,.5][i],-1.3,1.3),uFront:0})
- }
- armour(quad,ink,a,i,L,VP){
-  const st=this.stage,w=a.w,show=clamp((L-.9)*1.15),len=Math.hypot(a.neck[0]-a.hip[0],a.neck[1]-a.hip[1]),lit=st.flash[i]+(L>2.4?.35:0),cell=(r,flip)=>flip?[(i+1)/3,r/3,-1/3,1/3]:[i/3,r/3,1/3,1/3],art={uArt:st.bind(0,this.art),uCol:hex(HEROES[i].col),uLit:lit,uRot:a.tilt},up=[-Math.sin(a.tilt),Math.cos(a.tilt)],at=(k,s)=>[a.hip[0]+(a.neck[0]-a.hip[0])*k+up[1]*s,a.hip[1]+(a.neck[1]-a.hip[1])*k-up[0]*-s*0,.03];
-  ink();if(this.level>.35)this.ribbons(VP,i,[2,3],clamp((L-.9)*2));
-  const c=at(.60,0),H=len*.52;quad('armour',c,[w*.60,H],{...art,uCell:cell(0),uShow:show});
-  const b=at(.02,0);quad('armour',b,[w*.64,w*.64],{...art,uArt:st.bind(0,this.art),uCell:cell(2),uShow:clamp(show*1.4)});
-  if(L>1.8){const s2=clamp((L-1.8)*1.3);[-1,1].forEach((s,j)=>{const hand=a.hands[j],raise=clamp((hand[1]-a.neck[1]+.25)/.7,-.3,1),q=at(.93,s*w*.62);quad('armour',[q[0],q[1]+raise*.06,.05],[w*.42,w*.42],{...art,uArt:st.bind(0,this.art),uRot:a.tilt+s*(raise*.5-.12),uCell:cell(1,s>0),uShow:s2})})}
+ // Each head and torso has its own tracked position, width and angle.
+ costume(quad,ink,a,i,L,VP){
+  const w=a.w, span=Math.max(.15,Math.hypot(a.neck[0]-a.hip[0],a.neck[1]-a.hip[1]));
+  const centre=[(a.neck[0]+a.hip[0])*.5,(a.neck[1]+a.hip[1])*.5,.04];
+  const gild=ease((L-.35)/.56);
+  ink();
+  this.ribbons(VP,i,[0,1],1);
+  quad('costume',centre,[w*.88,span*.65],{uArt:this.stage.bind(0,this.art),uRot:a.tilt,uHair:0,uGold:0});
+  const crown=this.filmed?clamp((a.head[1]-a.neck[1])/.17,.76,1.10):1;
+  const angle=clamp(a.tilt*.45-a.vx*.035,-.26,.26);
+  const lift=w*crown*(.648-.136*gild);
+  quad('costume',[a.head[0]-Math.sin(angle)*lift,a.head[1]+Math.cos(angle)*lift,.12],
+    [w*crown*(.89-.07*gild),w*crown*(.89+.10*gild)],
+    {uArt:this.stage.bind(0,this.art),uRot:angle,uHair:1,uGold:gild})
  }
  ribbons(VP,i,which,alpha){
   const g=this.stage.gl,d=this.strip.data,h=HEROES[i];let n=0;
-  for(const k of which){const c=this.cloth[i][k];if(!c)continue;const col=k%2?h.scarf[1]:h.scarf[0],A=hex(col),N=c.length-1,W=k<2?.085:.045;let prev=null;
+  for(const k of which){const c=this.cloth[i][k];if(!c)continue;const col=k%2?h.scarf[1]:h.scarf[0],A=hex(col),N=c.length-1,W=.038;let prev=null;
    c.forEach((q,j)=>{const a=c[Math.max(0,j-1)].p,b=c[Math.min(N,j+1)].p,t=V3.norm(V3.sub(b,a)),s=V3.norm([-t[1],t[0],0]),w=W*(.55+.75*Math.sin(Math.min(1,j/N*1.3)*Math.PI*.6)),sh=.78+.34*Math.sin(j*.9+this.beat*3+k),e=[V3.mad(q.p,s,-w),V3.mad(q.p,s,w),A.map(v=>Math.min(1,v*sh)),j/N];if(prev)for(const [P,S,V] of [[prev,0,0],[prev,1,1],[e,1,1],[prev,0,0],[e,1,1],[e,0,0]]){d.set([...P[S],...P[2],alpha,P[3],V],n);n+=9}prev=e})}
   this.push(n);this.stage.use('cloth',{uVP:VP,uTrim:hex(h.trim)});g.drawArrays(g.TRIANGLES,0,n/9)
  }

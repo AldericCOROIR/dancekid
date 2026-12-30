@@ -4,7 +4,7 @@ Jeu Android en français pour un à trois enfants devant une seule caméra : dan
 
 ![Les trois décors de danse](DanceKid-v3.jpg)
 
-![Le kata, avec des joueurs simulés](DanceKid-kata.jpg)
+
 
 ## Jouer
 
@@ -16,7 +16,7 @@ Le calibrage reste valable pour les chansons suivantes. « Recalibrer » le refa
 
 ## Kata de combat
 
-Le choix se fait en haut des titres. Après le calibrage, les joueurs sont détourés et placés dans un canyon de dessin animé, agrandis à la taille des héros. En 80 secondes : gardes, coups, trois éveils (crinière de flammes, écharpe, armure, éclairs, sol qui se déchire), une vague d’énergie, puis une étoile commune lancée sur le météore. Les silhouettes lumineuses sur les côtés montrent les gestes. Foudre, Comète et Volcan, leurs tenues et la musique sont des créations originales.
+Le choix se fait en haut des titres. Après le calibrage, les joueurs sont détourés et placés dans un canyon de dessin animé, agrandis à la taille des héros. En 80 secondes : gardes, coups, trois éveils (cheveux noirs puis dorés à 16 s, éclairs bleus à 32 s, intensification à 44 s), une vague d’énergie, puis une étoile commune lancée sur le météore. Les silhouettes lumineuses sur les côtés montrent les gestes. Le filtre adapte aux joueurs le kimono orange, le col, la ceinture bleue et les coiffures des références fournies. Le pantalon est recoloré dans la silhouette. La position des mèches est estimée à partir du contour de la tête, sans reconnaissance faciale. Les mains levées et les silhouettes qui se croisent peuvent perturber le suivi.
 
 Les points récompensent la participation : 40 pour être là, 70 pour bouger, 100 pour une posture proche. La vidéo gardée est celle du spectacle complet, effets compris. Sans caméra, les danseurs 3D jouent les gardiens. Le détourage dépend du calibrage : une pièce éclairée, un téléphone fixe et des vêtements différents du mur donnent les meilleurs contours. Le mode contient des éclairs et quelques flashs espacés.
 
