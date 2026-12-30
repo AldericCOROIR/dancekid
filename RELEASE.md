@@ -1,14 +1,7 @@
-**Deux jeux au choix : la danse et le kata de combat.**
+## DanceKid 3.2 · Kata
 
-## Kata de combat
-Vous êtes filmés, détourés et placés dans un décor de dessin animé. Trois gardiens originaux, Foudre, Comète et Volcan, s'éveillent en trois étapes : crinière de flammes, écharpe au vent, armure, aura, éclairs, sol qui se déchire. Chargez la vague stellaire, puis levez les bras ensemble pour former l'étoile qui détruira le météore. Les points récompensent la participation.
+Les trois joueurs portent le kimono orange avec col et ceinture bleus. Les cheveux noirs se dressent et deviennent dorés au premier éveil (16 s). Les éclairs bleus arrivent au deuxième (32 s) et se renforcent au troisième (44 s). Le filtre est inclus dans la vidéo du spectacle. Le mode danse reste inchangé.
 
-## Danse
-**Nouveau spectacle en 3D.** Trois danseurs articulés remplacent les mascottes, avec des mouvements continus calés sur la musique, trois décors animés (oasis, toits de nuit, galaxie), halos, reflets, traînées de lumière et confettis.
+Le placement repose sur le détourage de la caméra. Gardez les trois silhouettes séparées et le téléphone fixe. Le jeu contient des effets lumineux et des éclairs.
 
-- **Calibrage conservé** d'une chanson à l'autre. Le bouton « Recalibrer » le refait à la demande.
-- **Votre image en direct** dans un coin de l'écran pendant la danse.
-- **Vidéo de votre danse** avec la musique, à revoir en fin de partie, à garder dans la galerie ou à partager. Rien n'est enregistré sans votre accord.
-- **Points liés à la danse** : la silhouette de chaque enfant est comparée à la pose demandée, et il faut avoir bougé pour marquer.
-
-**Installation :** désinstallez d'abord l'ancienne version, car la signature de l'APK a changé.
+**Installation** — Chaque compilation crée une nouvelle clé de test. Si Android refuse la mise à jour, sauvegardez vos clips puis désinstallez l'ancienne version avant d'installer DanceKid-3.2.apk.
